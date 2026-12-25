@@ -6,8 +6,8 @@ For simulation every rule compiles to a table `action[n, k]` (n rollouts so far,
 k passes), so its cost and error rates on one version of a task are computed
 exactly for any true pass rate. Only `simulate_loop` uses random numbers.
 
-`python -m dv.budget 3 12 --band 0.15 0.35` prints the decision after 3 passes
-in 12 rollouts.
+`python -m dv.budget 3 12` prints the decision after 3 passes in 12 rollouts, for
+the chosen target band 0.25-0.75 (`--band` changes it).
 """
 from __future__ import annotations
 
@@ -280,7 +280,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Decide what to do with a task after some rollouts.")
     ap.add_argument("passes", type=int)
     ap.add_argument("rollouts", type=int)
-    ap.add_argument("--band", type=float, nargs=2, default=(0.15, 0.35))
+    ap.add_argument("--band", type=float, nargs=2, default=(0.25, 0.75))
     ap.add_argument("--max-n", type=int, default=96)
     c = ap.parse_args()
     print(decide(c.passes, c.rollouts, *c.band, max_n=c.max_n))

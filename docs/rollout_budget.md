@@ -32,7 +32,7 @@ rule for any band.
 | Mean true p(1−p) of delivered tasks | 0.174 | 0.218 |
 
 **The narrow band costs about three times as many rollouts per good task, and more
-tasks never get there.** Which band to aim for is still an open decision.
+tasks never get there.** YING chose 0.25–0.75 as the loop's target on 25 December 2026.
 In datavalue's R2 the middle band also trained better than the hard one (one 0.5B
 model, single-function tasks).
 
@@ -112,5 +112,5 @@ Needs a checkout of `jing0020/datavalue` for the two data files. Takes about 2 m
 pip install numpy scipy pandas pyarrow pytest
 python scripts/budget_sim.py --data ../datavalue --band 0.15 0.35 --band 0.25 0.75
 python -m pytest tests
-python -m dv.budget 3 12 --band 0.15 0.35   # decision after 3 passes in 12 rollouts
+python -m dv.budget 3 12   # decision after 3 passes in 12 rollouts, band 0.25-0.75
 ```
