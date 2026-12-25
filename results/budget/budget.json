@@ -1,0 +1,2454 @@
+{
+ "fit_repository": {
+  "a": 0.31669656010627656,
+  "b": 0.15988363707286163,
+  "p0": 0.28622375636692765,
+  "p1": 4.385565867794548e-06,
+  "loglik": -10599.097720234276,
+  "npmle_loglik": -10592.74728782029
+ },
+ "fit_KodCode": {
+  "a": 0.19934218275639337,
+  "b": 0.18015383123545645,
+  "p0": 6.1441173607151e-06,
+  "p1": 9.316385572183214e-06,
+  "loglik": -5269.125864489217,
+  "npmle_loglik": -5266.6735260798105
+ },
+ "0.15-0.35": {
+  "fixed 4": {
+   "one_version": {
+    "repository": {
+     "rollouts": 4.0,
+     "rollouts_in_band": 4.0,
+     "accepted": 0.05980668804844828,
+     "wrong_accept": 0.6302772335979243,
+     "far_accept": 0.454169315470799,
+     "wrong_edit": 0.5938176288891246,
+     "wrong_way": 0.007950026825127578,
+     "rollouts_per_good": 180.8981162821172,
+     "learnability": 0.16961595419680578
+    },
+    "KodCode": {
+     "rollouts": 3.9999999999999996,
+     "rollouts_in_band": 4.0,
+     "accepted": 0.0879676534489343,
+     "wrong_accept": 0.6365281353679566,
+     "far_accept": 0.45887820711423,
+     "wrong_edit": 0.5939861931176935,
+     "wrong_way": 0.01127480775030776,
+     "rollouts_per_good": 125.10255662708117,
+     "learnability": 0.16157116545350542
+    },
+    "flat": {
+     "rollouts": 4.0,
+     "rollouts_in_band": 4.0,
+     "accepted": 0.20000016666655002,
+     "wrong_accept": 0.5932049573290815,
+     "far_accept": 0.41841989964991927,
+     "wrong_edit": 0.59320461833345,
+     "wrong_way": 0.02898877504169874,
+     "rollouts_per_good": 49.16476661574783,
+     "learnability": 0.19047603174685848
+    }
+   },
+   "loop_good": {
+    "delivered": 0.81725,
+    "in_band": 0.4360354848577547,
+    "far": 0.36093606607525236,
+    "rollouts": 15.7616,
+    "edits": 2.9404,
+    "cost_per_good": 110.24217763434825,
+    "rollouts_per_good": 44.23067209204434,
+    "learnability": 0.1556767583397557,
+    "in_band_first": 0.37654830718414534,
+    "in_band_later": 0.44079555966697503,
+    "in_band_last": 0.48749237339841367,
+    "cost_per_good_32": 308.27669426126
+   },
+   "loop_typical": {
+    "delivered": 0.7371,
+    "in_band": 0.3924162257495591,
+    "far": 0.4145638312304979,
+    "rollouts": 17.1072,
+    "edits": 3.2768,
+    "cost_per_good": 149.77216940363007,
+    "rollouts_per_good": 59.143301642178045,
+    "learnability": 0.1567577215434006,
+    "in_band_first": 0.37654830718414534,
+    "in_band_later": 0.3938363757298056,
+    "in_band_last": 0.44816305988928035,
+    "cost_per_good_32": 421.65877268798613
+   },
+   "loop_poor": {
+    "delivered": 0.582575,
+    "in_band": 0.35450371196841607,
+    "far": 0.46260138179633525,
+    "rollouts": 18.5613,
+    "edits": 3.640325,
+    "cost_per_good": 230.88681757656457,
+    "rollouts_per_good": 89.87434935237864,
+    "learnability": 0.15557467516137982,
+    "in_band_first": 0.37654830718414534,
+    "in_band_later": 0.3519467458455055,
+    "in_band_last": 0.3842162752594211,
+    "cost_per_good_32": 653.9242222491223
+   }
+  },
+  "fixed 8": {
+   "one_version": {
+    "repository": {
+     "rollouts": 8.0,
+     "rollouts_in_band": 8.0,
+     "accepted": 0.03147664820965055,
+     "wrong_accept": 0.50003992660593,
+     "far_accept": 0.29700119237247596,
+     "wrong_edit": 0.7109194135296459,
+     "wrong_way": 0.005481803296017985,
+     "rollouts_per_good": 508.3539278656924,
+     "learnability": 0.17765056748031063
+    },
+    "KodCode": {
+     "rollouts": 7.999999999999999,
+     "rollouts_in_band": 8.0,
+     "accepted": 0.045762655642566166,
+     "wrong_accept": 0.5029383970568002,
+     "far_accept": 0.2964673883020456,
+     "wrong_edit": 0.7111526209330761,
+     "wrong_way": 0.007807444657600398,
+     "rollouts_per_good": 351.69690949559964,
+     "learnability": 0.17293653276367738
+    },
+    "flat": {
+     "rollouts": 8.0,
+     "rollouts_in_band": 8.0,
+     "accepted": 0.11111111111233611,
+     "wrong_accept": 0.4781257820908542,
+     "far_accept": 0.2847580100761939,
+     "wrong_edit": 0.7100698789361671,
+     "wrong_way": 0.020226495157108136,
+     "rollouts_per_good": 137.9642786104081,
+     "learnability": 0.19090909090514865
+    }
+   },
+   "loop_good": {
+    "delivered": 0.652425,
+    "in_band": 0.5888033107253707,
+    "far": 0.20343334482890754,
+    "rollouts": 35.9904,
+    "edits": 3.4988,
+    "cost_per_good": 166.55160744500847,
+    "rollouts_per_good": 93.68840296759079,
+    "learnability": 0.17189981762386075,
+    "in_band_first": 0.5105058365758754,
+    "in_band_later": 0.5928582943736902,
+    "in_band_last": 0.6163323782234957,
+    "cost_per_good_32": 385.1412208772615
+   },
+   "loop_typical": {
+    "delivered": 0.556825,
+    "in_band": 0.543393346203924,
+    "far": 0.24859695595564135,
+    "rollouts": 38.4778,
+    "edits": 3.809725,
+    "cost_per_good": 227.89589358010412,
+    "rollouts_per_good": 127.16780963397505,
+    "learnability": 0.17082665495122187,
+    "in_band_first": 0.5105058365758754,
+    "in_band_later": 0.5454068991804841,
+    "in_band_last": 0.5661111111111111,
+    "cost_per_good_32": 530.0801454184913
+   },
+   "loop_poor": {
+    "delivered": 0.399775,
+    "in_band": 0.49752986054655746,
+    "far": 0.29216434244262396,
+    "rollouts": 41.137,
+    "edits": 4.142125,
+    "cost_per_good": 373.4238310708899,
+    "rollouts_per_good": 206.82252388134742,
+    "learnability": 0.16964861336980572,
+    "in_band_first": 0.5105058365758754,
+    "in_band_later": 0.49639602883176936,
+    "in_band_last": 0.5107179312691391,
+    "cost_per_good_32": 873.2277526395173
+   }
+  },
+  "fixed 16": {
+   "one_version": {
+    "repository": {
+     "rollouts": 16.0,
+     "rollouts_in_band": 16.0,
+     "accepted": 0.04935901075858626,
+     "wrong_accept": 0.3959295150798621,
+     "far_accept": 0.18864896484703356,
+     "wrong_edit": 0.452291870337661,
+     "wrong_way": 0.0007778277289073407,
+     "rollouts_per_good": 536.6188436622988,
+     "learnability": 0.17817092498080003
+    },
+    "KodCode": {
+     "rollouts": 15.999999999999998,
+     "rollouts_in_band": 16.0,
+     "accepted": 0.0717357366844489,
+     "wrong_accept": 0.39919527506675906,
+     "far_accept": 0.18850944045959472,
+     "wrong_edit": 0.45271203463039744,
+     "wrong_way": 0.0011020229903039235,
+     "rollouts_per_good": 371.2368513900576,
+     "learnability": 0.17484572928700065
+    },
+    "flat": {
+     "rollouts": 16.0,
+     "rollouts_in_band": 16.0,
+     "accepted": 0.1764705882312109,
+     "wrong_accept": 0.3774287346403184,
+     "far_accept": 0.18193360301256814,
+     "wrong_edit": 0.4506724129306387,
+     "wrong_way": 0.0029672858191959893,
+     "rollouts_per_good": 145.63259134098195,
+     "learnability": 0.18810916179772472
+    }
+   },
+   "loop_good": {
+    "delivered": 0.898275,
+    "in_band": 0.6691714675349977,
+    "far": 0.12362583841251287,
+    "rollouts": 55.7492,
+    "edits": 2.484325,
+    "cost_per_good": 125.8090168025287,
+    "rollouts_per_good": 92.74530028281484,
+    "learnability": 0.17568566078780254,
+    "in_band_first": 0.6190476190476191,
+    "in_band_later": 0.6722497932175352,
+    "in_band_last": 0.7107641741988496,
+    "cost_per_good_32": 225.0001663616703
+   },
+   "loop_typical": {
+    "delivered": 0.796825,
+    "in_band": 0.6371850782794215,
+    "far": 0.15790794716531234,
+    "rollouts": 65.042,
+    "edits": 3.065125,
+    "cost_per_good": 176.4006105667438,
+    "rollouts_per_good": 128.10478113151805,
+    "learnability": 0.1751480857936571,
+    "in_band_first": 0.6190476190476191,
+    "in_band_later": 0.6384506947707592,
+    "in_band_last": 0.6663877266387727,
+    "cost_per_good_32": 321.28809887242113
+   },
+   "loop_poor": {
+    "delivered": 0.581875,
+    "in_band": 0.6002577873254565,
+    "far": 0.18925886143931256,
+    "rollouts": 74.9176,
+    "edits": 3.68235,
+    "cost_per_good": 298.8373058478276,
+    "rollouts_per_good": 214.494595948751,
+    "learnability": 0.17314313519250477,
+    "in_band_first": 0.6190476190476191,
+    "in_band_later": 0.5984147952443857,
+    "in_band_last": 0.6240382064208013,
+    "cost_per_good_32": 551.8654355450577
+   }
+  },
+  "fixed 32": {
+   "one_version": {
+    "repository": {
+     "rollouts": 32.0,
+     "rollouts_in_band": 32.0,
+     "accepted": 0.05900625562589652,
+     "wrong_accept": 0.3170681464689671,
+     "far_accept": 0.11457160880117336,
+     "wrong_edit": 0.2597634079185366,
+     "wrong_way": 3.512686042163069e-05,
+     "rollouts_per_good": 794.098822857165,
+     "learnability": 0.17797700294154464
+    },
+    "KodCode": {
+     "rollouts": 31.999999999999996,
+     "rollouts_in_band": 32.0,
+     "accepted": 0.08574698359421709,
+     "wrong_accept": 0.32053494696657603,
+     "far_accept": 0.11456690092860464,
+     "wrong_edit": 0.2601682381437064,
+     "wrong_way": 4.9427441351901904e-05,
+     "rollouts_per_good": 549.2423319531582,
+     "learnability": 0.17550592599619036
+    },
+    "flat": {
+     "rollouts": 32.0,
+     "rollouts_in_band": 32.0,
+     "accepted": 0.21212121212121288,
+     "wrong_accept": 0.30043289711028026,
+     "far_accept": 0.11086365069921185,
+     "wrong_edit": 0.2580348908745371,
+     "wrong_way": 0.00013797460076532726,
+     "rollouts_per_good": 215.6435633322277,
+     "learnability": 0.18571428571428503
+    }
+   },
+   "loop_good": {
+    "delivered": 0.978525,
+    "in_band": 0.7855190209754478,
+    "far": 0.05311565877213152,
+    "rollouts": 87.0872,
+    "edits": 1.721475,
+    "cost_per_good": 131.2157679047681,
+    "rollouts_per_good": 113.29890067000585,
+    "learnability": 0.1784911351447154,
+    "in_band_first": 0.6903900281463611,
+    "in_band_later": 0.7919735908768484,
+    "in_band_last": 0.7954048140043763,
+    "cost_per_good_32": 184.96636960905482
+   },
+   "loop_typical": {
+    "delivered": 0.88575,
+    "in_band": 0.7096528365791702,
+    "far": 0.09427039232289021,
+    "rollouts": 116.3688,
+    "edits": 2.636525,
+    "cost_per_good": 218.68671200731814,
+    "rollouts_per_good": 185.1311299367617,
+    "learnability": 0.176373446285323,
+    "in_band_first": 0.6903900281463611,
+    "in_band_later": 0.7111070637161158,
+    "in_band_last": 0.7340917170280838,
+    "cost_per_good_32": 319.3534582189874
+   },
+   "loop_poor": {
+    "delivered": 0.66815,
+    "in_band": 0.6815086432687271,
+    "far": 0.11329791214547631,
+    "rollouts": 141.5696,
+    "edits": 3.42405,
+    "cost_per_good": 371.0596244646975,
+    "rollouts_per_good": 310.90282200505106,
+    "learnability": 0.17438185235429396,
+    "in_band_first": 0.6903900281463611,
+    "in_band_later": 0.6805973843805437,
+    "in_band_last": 0.6922675026123302,
+    "cost_per_good_32": 551.5300318436368
+   }
+  },
+  "fixed 64": {
+   "one_version": {
+    "repository": {
+     "rollouts": 64.0,
+     "rollouts_in_band": 64.0,
+     "accepted": 0.05495099025154888,
+     "wrong_accept": 0.21591786706859117,
+     "far_accept": 0.04523055104850203,
+     "wrong_edit": 0.20853410699390204,
+     "wrong_way": 6.656156820794819e-07,
+     "rollouts_per_good": 1485.3981999781781,
+     "learnability": 0.17993777605289146
+    },
+    "KodCode": {
+     "rollouts": 63.99999999999999,
+     "rollouts_in_band": 64.0,
+     "accepted": 0.07963664302710813,
+     "wrong_accept": 0.21791952333144507,
+     "far_accept": 0.04453077879582688,
+     "wrong_edit": 0.2091185570653133,
+     "wrong_way": 9.269122558013903e-07,
+     "rollouts_per_good": 1027.579862354974,
+     "learnability": 0.17829627720946928
+    },
+    "flat": {
+     "rollouts": 64.0,
+     "rollouts_in_band": 64.0,
+     "accepted": 0.19999999999999996,
+     "wrong_accept": 0.206054770553469,
+     "far_accept": 0.04594877362961667,
+     "wrong_edit": 0.2060547705534692,
+     "wrong_way": 2.7047664077729838e-06,
+     "rollouts_per_good": 403.0504726668311,
+     "learnability": 0.18521031207598374
+    }
+   },
+   "loop_good": {
+    "delivered": 0.988775,
+    "in_band": 0.8671082905615535,
+    "far": 0.017799802786275947,
+    "rollouts": 166.4688,
+    "edits": 1.601075,
+    "cost_per_good": 209.10033532584924,
+    "rollouts_per_good": 194.1610147251786,
+    "learnability": 0.182006685382247,
+    "in_band_first": 0.7924116877453118,
+    "in_band_later": 0.8717054055504858,
+    "in_band_last": 0.8575899843505478,
+    "cost_per_good_32": 253.9182971278612
+   },
+   "loop_typical": {
+    "delivered": 0.89315,
+    "in_band": 0.8044001567485864,
+    "far": 0.03789956894138723,
+    "rollouts": 227.3376,
+    "edits": 2.55215,
+    "cost_per_good": 344.84626626765953,
+    "rollouts_per_good": 316.4278655438792,
+    "learnability": 0.179270256476844,
+    "in_band_first": 0.7924116877453118,
+    "in_band_later": 0.8052223850686447,
+    "in_band_last": 0.8128502054538662,
+    "cost_per_good_32": 430.1014684390006
+   },
+   "loop_poor": {
+    "delivered": 0.655075,
+    "in_band": 0.7812082585963439,
+    "far": 0.04373545013929703,
+    "rollouts": 284.3776,
+    "edits": 3.4434,
+    "cost_per_good": 609.5257449926722,
+    "rollouts_per_good": 555.6963361016121,
+    "learnability": 0.17736298983499768,
+    "in_band_first": 0.7924116877453118,
+    "in_band_later": 0.780133835215391,
+    "in_band_last": 0.7787929125138427,
+    "cost_per_good_32": 771.0139716658525
+   }
+  },
+  "fixed 96": {
+   "one_version": {
+    "repository": {
+     "rollouts": 96.0,
+     "rollouts_in_band": 96.0,
+     "accepted": 0.05359119759369172,
+     "wrong_accept": 0.16926370472997926,
+     "far_accept": 0.02266731006349801,
+     "wrong_edit": 0.1821912152700913,
+     "wrong_way": 1.8067315908848614e-08,
+     "rollouts_per_good": 2156.3268237641564,
+     "learnability": 0.1806141537073966
+    },
+    "KodCode": {
+     "rollouts": 96.0,
+     "rollouts_in_band": 96.0,
+     "accepted": 0.07759588526051486,
+     "wrong_accept": 0.17068055163574766,
+     "far_accept": 0.022056485050993658,
+     "wrong_edit": 0.18283917436955935,
+     "wrong_way": 2.5004571629465474e-08,
+     "rollouts_per_good": 1491.800301934936,
+     "learnability": 0.1792571116433983
+    },
+    "flat": {
+     "rollouts": 96.0,
+     "rollouts_in_band": 96.0,
+     "accepted": 0.19587628865979376,
+     "wrong_accept": 0.16216344554401652,
+     "far_accept": 0.023839662511463803,
+     "wrong_edit": 0.1794384260482639,
+     "wrong_way": 7.48079283670387e-08,
+     "rollouts_per_good": 584.9652423868347,
+     "learnability": 0.1850133992991136
+    }
+   },
+   "loop_good": {
+    "delivered": 0.98925,
+    "in_band": 0.876623704826889,
+    "far": 0.0133434420015163,
+    "rollouts": 263.148,
+    "edits": 1.741125,
+    "cost_per_good": 319.507610701107,
+    "rollouts_per_good": 303.4455719557196,
+    "learnability": 0.18199063471359436,
+    "in_band_first": 0.8382352941176471,
+    "in_band_later": 0.8789315758452553,
+    "in_band_last": 0.8992700729927007,
+    "cost_per_good_32": 367.6937269372694
+   },
+   "loop_typical": {
+    "delivered": 0.8923,
+    "in_band": 0.8468284209346633,
+    "far": 0.017875154096156,
+    "rollouts": 336.1848,
+    "edits": 2.501925,
+    "cost_per_good": 471.3981141439206,
+    "rollouts_per_good": 444.9095781637717,
+    "learnability": 0.18030292985473617,
+    "in_band_first": 0.8382352941176471,
+    "in_band_later": 0.8474049270509447,
+    "in_band_last": 0.8484731349052957,
+    "cost_per_good_32": 550.8637220843672
+   },
+   "loop_poor": {
+    "delivered": 0.65685,
+    "in_band": 0.8320773388140367,
+    "far": 0.020438456268554464,
+    "rollouts": 425.4072,
+    "edits": 3.431325,
+    "cost_per_good": 828.5752447168603,
+    "rollouts_per_good": 778.3500137224407,
+    "learnability": 0.17841431252081552,
+    "in_band_first": 0.8382352941176471,
+    "in_band_later": 0.8315022888056596,
+    "in_band_last": 0.8330086278875591,
+    "cost_per_good_32": 979.250937700119
+   }
+  },
+  "90% interval, max 96": {
+   "one_version": {
+    "repository": {
+     "rollouts": 17.48681410290884,
+     "rollouts_in_band": 76.55345447115155,
+     "accepted": 0.04913148508125102,
+     "wrong_accept": 0.16539963275258907,
+     "far_accept": 0.021451795995986393,
+     "wrong_edit": 0.246759632208056,
+     "wrong_way": 0.000195180464358532,
+     "rollouts_per_good": 426.45403713261027,
+     "learnability": 0.179785402121375
+    },
+    "KodCode": {
+     "rollouts": 20.42366560880847,
+     "rollouts_in_band": 76.62207853533644,
+     "accepted": 0.0712003845284631,
+     "wrong_accept": 0.16708600235139287,
+     "far_accept": 0.02092147285321444,
+     "wrong_edit": 0.24694014543767115,
+     "wrong_way": 0.0003074841724423009,
+     "rollouts_per_good": 344.39052256993233,
+     "learnability": 0.178443209221298
+    },
+    "flat": {
+     "rollouts": 34.12383472676655,
+     "rollouts_in_band": 76.32172807802391,
+     "accepted": 0.17908960423895645,
+     "wrong_accept": 0.15749386204272078,
+     "far_accept": 0.02242686313709508,
+     "wrong_edit": 0.24557954592169617,
+     "wrong_way": 0.0005100716270359137,
+     "rollouts_per_good": 226.15926266511804,
+     "learnability": 0.18416052130885185
+    }
+   },
+   "loop_good": {
+    "delivered": 0.9179,
+    "in_band": 0.8589170933652903,
+    "far": 0.013454624686785053,
+    "rollouts": 156.8574,
+    "edits": 2.523325,
+    "cost_per_good": 224.5611364789447,
+    "rollouts_per_good": 198.95662100456622,
+    "learnability": 0.17688963578338945,
+    "in_band_first": 0.8415841584158416,
+    "in_band_later": 0.8599262162785335,
+    "in_band_last": 0.8768577494692145,
+    "cost_per_good_32": 301.37468290208017
+   },
+   "loop_typical": {
+    "delivered": 0.804825,
+    "in_band": 0.8430714751654086,
+    "far": 0.018730779983226167,
+    "rollouts": 158.5184,
+    "edits": 3.11865,
+    "cost_per_good": 270.39180575513063,
+    "rollouts_per_good": 233.62204782432482,
+    "learnability": 0.17766459617325026,
+    "in_band_first": 0.8415841584158416,
+    "in_band_later": 0.8431710469625161,
+    "in_band_last": 0.8599683544303798,
+    "cost_per_good_32": 380.7010795475479
+   },
+   "loop_poor": {
+    "delivered": 0.560125,
+    "in_band": 0.8337424681990627,
+    "far": 0.01972773934389645,
+    "rollouts": 136.19,
+    "edits": 3.748275,
+    "cost_per_good": 355.837687366167,
+    "rollouts_per_good": 291.627408993576,
+    "learnability": 0.17721538815231674,
+    "in_band_first": 0.8415841584158416,
+    "in_band_later": 0.8329654157468727,
+    "in_band_last": 0.8347873500545256,
+    "cost_per_good_32": 548.46852248394
+   }
+  },
+  "0.8 / 0.2, batches of 8, max 32": {
+   "one_version": {
+    "repository": {
+     "rollouts": 13.744576537482867,
+     "rollouts_in_band": 28.41504421780124,
+     "accepted": 0.015697749864732036,
+     "wrong_accept": 0.19239509923124787,
+     "far_accept": 0.04161946987363961,
+     "wrong_edit": 0.7671203852849388,
+     "wrong_way": 0.0008402592945985654,
+     "rollouts_per_good": 1084.1640785621344,
+     "learnability": 0.17671561913577005
+    },
+    "KodCode": {
+     "rollouts": 14.221809017844139,
+     "rollouts_in_band": 28.464727523050627,
+     "accepted": 0.02282757446325355,
+     "wrong_accept": 0.19563153317174173,
+     "far_accept": 0.041568011869297254,
+     "wrong_edit": 0.7668358367596266,
+     "wrong_way": 0.001255302907050906,
+     "rollouts_per_good": 774.5331981552439,
+     "learnability": 0.1751582759099646
+    },
+    "flat": {
+     "rollouts": 16.801346983433746,
+     "rollouts_in_band": 28.253370988156167,
+     "accepted": 0.05653698215433476,
+     "wrong_accept": 0.17875996227709295,
+     "far_accept": 0.04045904502243791,
+     "wrong_edit": 0.767847833214174,
+     "wrong_way": 0.002719388235713315,
+     "rollouts_per_good": 361.8606540712147,
+     "learnability": 0.1818047450059935
+    }
+   },
+   "loop_good": {
+    "delivered": 0.5068,
+    "in_band": 0.8444159431728493,
+    "far": 0.022543409629044987,
+    "rollouts": 109.4286,
+    "edits": 3.925475,
+    "cost_per_good": 329.08610819020913,
+    "rollouts_per_good": 255.70417104801962,
+    "learnability": 0.17444543895396838,
+    "in_band_first": 0.7815533980582524,
+    "in_band_later": 0.8463925918388114,
+    "in_band_last": 0.8632504548211037,
+    "cost_per_good_32": 549.2319196167776
+   },
+   "loop_typical": {
+    "delivered": 0.38795,
+    "in_band": 0.8188555226188942,
+    "far": 0.03428276839798943,
+    "rollouts": 106.1182,
+    "edits": 4.23985,
+    "cost_per_good": 440.8184465255371,
+    "rollouts_per_good": 334.046431100968,
+    "learnability": 0.17459969511342482,
+    "in_band_first": 0.7815533980582524,
+    "in_band_later": 0.8204026845637584,
+    "in_band_last": 0.8285144566301097,
+    "cost_per_good_32": 761.1344927992445
+   },
+   "loop_poor": {
+    "delivered": 0.235975,
+    "in_band": 0.8045343786418053,
+    "far": 0.03866935056679733,
+    "rollouts": 96.045,
+    "edits": 4.52445,
+    "cost_per_good": 696.5530682117461,
+    "rollouts_per_good": 505.89939425862525,
+    "learnability": 0.17405546563215427,
+    "in_band_first": 0.7815533980582524,
+    "in_band_later": 0.8061444280693799,
+    "in_band_last": 0.8037383177570093,
+    "cost_per_good_32": 1268.5140900711087
+   }
+  },
+  "0.8 / 0.2, batches of 8, max 96": {
+   "one_version": {
+    "repository": {
+     "rollouts": 15.841691126556425,
+     "rollouts_in_band": 45.873026466675945,
+     "accepted": 0.04290157303920898,
+     "wrong_accept": 0.1789575016691175,
+     "far_accept": 0.03238209427177537,
+     "wrong_edit": 0.35295575697473974,
+     "wrong_way": 0.0002843842395346301,
+     "rollouts_per_good": 449.741213680066,
+     "learnability": 0.17626656875304825
+    },
+    "KodCode": {
+     "rollouts": 17.347340387564188,
+     "rollouts_in_band": 45.98444503030649,
+     "accepted": 0.06241336281895868,
+     "wrong_accept": 0.18234545108769168,
+     "far_accept": 0.03239870262695286,
+     "wrong_edit": 0.3519710075934353,
+     "wrong_way": 0.0004456539209827975,
+     "rollouts_per_good": 339.9268424094961,
+     "learnability": 0.17479798167401386
+    },
+    "flat": {
+     "rollouts": 23.706450159504833,
+     "rollouts_in_band": 45.49456344376644,
+     "accepted": 0.15436649515461712,
+     "wrong_accept": 0.16515704824579852,
+     "far_accept": 0.03134207696708181,
+     "wrong_edit": 0.35564109766584423,
+     "wrong_way": 0.0007583020198836404,
+     "rollouts_per_good": 183.95377229700304,
+     "learnability": 0.1811120010725146
+    }
+   },
+   "loop_good": {
+    "delivered": 0.889375,
+    "in_band": 0.847364722417428,
+    "far": 0.020070274068868587,
+    "rollouts": 115.8688,
+    "edits": 2.6729,
+    "cost_per_good": 182.12240835959528,
+    "rollouts_per_good": 153.74861502736772,
+    "learnability": 0.17369192330608546,
+    "in_band_first": 0.8171074845244795,
+    "in_band_later": 0.8489555595005621,
+    "in_band_last": 0.8645720476706392,
+    "cost_per_good_32": 267.24378835627795
+   },
+   "loop_typical": {
+    "delivered": 0.760375,
+    "in_band": 0.8286700641131021,
+    "far": 0.02748643761301989,
+    "rollouts": 118.3474,
+    "edits": 3.245975,
+    "cost_per_good": 229.0353912077448,
+    "rollouts_per_good": 187.82320266624345,
+    "learnability": 0.17400587849272253,
+    "in_band_first": 0.8171074845244795,
+    "in_band_later": 0.8293875270619456,
+    "in_band_last": 0.8485729386892178,
+    "cost_per_good_32": 352.67195683224884
+   },
+   "loop_poor": {
+    "delivered": 0.5254,
+    "in_band": 0.8168538256566426,
+    "far": 0.03283212790255044,
+    "rollouts": 108.824,
+    "edits": 3.842725,
+    "cost_per_good": 325.1955496009786,
+    "rollouts_per_good": 253.5655618337508,
+    "learnability": 0.173733281402969,
+    "in_band_first": 0.8171074845244795,
+    "in_band_later": 0.8168303965902594,
+    "in_band_last": 0.8275071633237823,
+    "cost_per_good_32": 540.085512902662
+   }
+  },
+  "0.8 / 0.2, max 32": {
+   "one_version": {
+    "repository": {
+     "rollouts": 10.011315608817721,
+     "rollouts_in_band": 26.678007441981475,
+     "accepted": 0.015117763756528865,
+     "wrong_accept": 0.19237554828184336,
+     "far_accept": 0.04162623598741687,
+     "wrong_edit": 0.7757191789639882,
+     "wrong_way": 0.0009905717232743566,
+     "rollouts_per_good": 819.9627800117576,
+     "learnability": 0.17673116126370747
+    },
+    "KodCode": {
+     "rollouts": 10.558042856123675,
+     "rollouts_in_band": 26.721896626944357,
+     "accepted": 0.021983787156727167,
+     "wrong_accept": 0.19560448376565318,
+     "far_accept": 0.041571506862157964,
+     "wrong_edit": 0.7754468518931485,
+     "wrong_way": 0.0014844425444803806,
+     "rollouts_per_good": 597.050778196149,
+     "learnability": 0.17517402468193707
+    },
+    "flat": {
+     "rollouts": 13.896404990483967,
+     "rollouts_in_band": 26.53652045607815,
+     "accepted": 0.05445111823865995,
+     "wrong_accept": 0.17876453917285615,
+     "far_accept": 0.04047502532332797,
+     "wrong_edit": 0.776414054103604,
+     "wrong_way": 0.003170525252604146,
+     "rollouts_per_good": 310.76204129849924,
+     "learnability": 0.181819101004635
+    }
+   },
+   "loop_good": {
+    "delivered": 0.4667,
+    "in_band": 0.8422434111849154,
+    "far": 0.025069637883008356,
+    "rollouts": 95.7413,
+    "edits": 4.049625,
+    "cost_per_good": 325.98944221840617,
+    "rollouts_per_good": 243.57005660497362,
+    "learnability": 0.17439809350652813,
+    "in_band_first": 0.8246445497630331,
+    "in_band_later": 0.8428611034100361,
+    "in_band_last": 0.8606707317073171,
+    "cost_per_good_32": 573.2475990587038
+   },
+   "loop_typical": {
+    "delivered": 0.35295,
+    "in_band": 0.8173254001983283,
+    "far": 0.03378665533361666,
+    "rollouts": 89.8983,
+    "edits": 4.3239,
+    "cost_per_good": 431.5434613051391,
+    "rollouts_per_good": 311.6328971314672,
+    "learnability": 0.1740719377527339,
+    "in_band_first": 0.8246445497630331,
+    "in_band_later": 0.8169818316648128,
+    "in_band_last": 0.8237384506041222,
+    "cost_per_good_32": 791.2751538261547
+   },
+   "loop_poor": {
+    "delivered": 0.224525,
+    "in_band": 0.8067030397505845,
+    "far": 0.037412314886983634,
+    "rollouts": 76.4029,
+    "edits": 4.557025,
+    "cost_per_good": 623.1006211180124,
+    "rollouts_per_good": 421.824154589372,
+    "learnability": 0.17330753089267745,
+    "in_band_first": 0.8246445497630331,
+    "in_band_later": 0.8053425970292286,
+    "in_band_last": 0.8027950310559007,
+    "cost_per_good_32": 1226.930020703934
+   }
+  },
+  "0.8 / 0.2, max 64": {
+   "one_version": {
+    "repository": {
+     "rollouts": 11.056365664220513,
+     "rollouts_in_band": 36.10623136513713,
+     "accepted": 0.03615558161610774,
+     "wrong_accept": 0.1849278690298014,
+     "far_accept": 0.036285575090503064,
+     "wrong_edit": 0.45866448580878066,
+     "wrong_way": 0.00047452175919289344,
+     "rollouts_per_good": 375.18113891342773,
+     "learnability": 0.1765669662112001
+    },
+    "KodCode": {
+     "rollouts": 12.109431278154123,
+     "rollouts_in_band": 36.176744540245195,
+     "accepted": 0.052583521074195685,
+     "wrong_accept": 0.18819735617055186,
+     "far_accept": 0.03623728018673915,
+     "wrong_edit": 0.4579402987858185,
+     "wrong_way": 0.000732111947070498,
+     "rollouts_per_good": 283.676670995653,
+     "learnability": 0.17506415823247135
+    },
+    "flat": {
+     "rollouts": 17.386829096816072,
+     "rollouts_in_band": 35.8732898398995,
+     "accepted": 0.1301990023932375,
+     "wrong_accept": 0.1713698994888657,
+     "far_accept": 0.03530812704891427,
+     "wrong_edit": 0.460565937802211,
+     "wrong_way": 0.0013554974794124834,
+     "rollouts_per_good": 161.15805726076871,
+     "learnability": 0.18150248779228556
+    }
+   },
+   "loop_good": {
+    "delivered": 0.797325,
+    "in_band": 0.8415639795566425,
+    "far": 0.024550841877527985,
+    "rollouts": 94.3774,
+    "edits": 3.08175,
+    "cost_per_good": 177.39403874813712,
+    "rollouts_per_good": 140.65186289120714,
+    "learnability": 0.17432627866971423,
+    "in_band_first": 0.8301387970918704,
+    "in_band_later": 0.8421329822251481,
+    "in_band_last": 0.8570605187319885,
+    "cost_per_good_32": 287.620566318927
+   },
+   "loop_typical": {
+    "delivered": 0.670775,
+    "in_band": 0.8215869702955536,
+    "far": 0.0310834482501584,
+    "rollouts": 92.4429,
+    "edits": 3.54835,
+    "cost_per_good": 219.25185991653058,
+    "rollouts_per_good": 167.7425149700599,
+    "learnability": 0.1740212253087339,
+    "in_band_first": 0.8301387970918704,
+    "in_band_later": 0.8210759143692234,
+    "in_band_last": 0.8307076769192298,
+    "cost_per_good_32": 373.7798947559427
+   },
+   "loop_poor": {
+    "delivered": 0.44895,
+    "in_band": 0.810892081523555,
+    "far": 0.035360285109700414,
+    "rollouts": 81.0928,
+    "edits": 4.0426,
+    "cost_per_good": 311.5879686856201,
+    "rollouts_per_good": 222.75181980497183,
+    "learnability": 0.17389576473616025,
+    "in_band_first": 0.8301387970918704,
+    "in_band_later": 0.8091213134691395,
+    "in_band_last": 0.808677312443507,
+    "cost_per_good_32": 578.096415327565
+   }
+  },
+  "0.8 / 0.2, max 96": {
+   "one_version": {
+    "repository": {
+     "rollouts": 11.480585934107461,
+     "rollouts_in_band": 39.690885812555365,
+     "accepted": 0.04043621968985283,
+     "wrong_accept": 0.18442569307487658,
+     "far_accept": 0.03457468770509261,
+     "wrong_edit": 0.394200086772429,
+     "wrong_way": 0.00047097122309058495,
+     "rollouts_per_good": 348.12079814760466,
+     "learnability": 0.17672931793975374
+    },
+    "KodCode": {
+     "rollouts": 12.738380462140345,
+     "rollouts_in_band": 39.77595603006268,
+     "accepted": 0.05879870196780282,
+     "wrong_accept": 0.18764870464226965,
+     "far_accept": 0.03450224448716911,
+     "wrong_edit": 0.3934611656385519,
+     "wrong_way": 0.0007269362079866285,
+     "rollouts_per_good": 266.68746297301675,
+     "learnability": 0.17523088149506372
+    },
+    "flat": {
+     "rollouts": 18.80711835375903,
+     "rollouts_in_band": 39.40458604038741,
+     "accepted": 0.1457006291601965,
+     "wrong_accept": 0.1710692954147336,
+     "far_accept": 0.033730618638793716,
+     "wrong_edit": 0.3961213740586087,
+     "wrong_way": 0.0013429501761137786,
+     "rollouts_per_good": 155.71935771398148,
+     "learnability": 0.18165306266422557
+    }
+   },
+   "loop_good": {
+    "delivered": 0.8318,
+    "in_band": 0.8424801635008415,
+    "far": 0.024314739119980763,
+    "rollouts": 98.1556,
+    "edits": 2.951075,
+    "cost_per_good": 173.75648389283293,
+    "rollouts_per_good": 140.06721130177303,
+    "learnability": 0.1747710576719403,
+    "in_band_first": 0.8295254833040422,
+    "in_band_later": 0.8431807381593537,
+    "in_band_last": 0.8519888991674376,
+    "cost_per_good_32": 274.8243016660126
+   },
+   "loop_typical": {
+    "delivered": 0.716,
+    "in_band": 0.8245460893854749,
+    "far": 0.028945530726256982,
+    "rollouts": 96.6963,
+    "edits": 3.42385,
+    "cost_per_good": 210.18352741901333,
+    "rollouts_per_good": 163.7879313995342,
+    "learnability": 0.17405677599648475,
+    "in_band_first": 0.8295254833040422,
+    "in_band_later": 0.8242304979022017,
+    "in_band_last": 0.8266765285996055,
+    "cost_per_good_32": 349.3703154774508
+   },
+   "loop_poor": {
+    "delivered": 0.486075,
+    "in_band": 0.8029110733940236,
+    "far": 0.03399681119168853,
+    "rollouts": 83.8642,
+    "edits": 3.939725,
+    "cost_per_good": 295.6428159631029,
+    "rollouts_per_good": 214.88488886041893,
+    "learnability": 0.17364244432565687,
+    "in_band_first": 0.8295254833040422,
+    "in_band_later": 0.8003495714930086,
+    "in_band_last": 0.803719599427754,
+    "cost_per_good_32": 537.916597271155
+   }
+  },
+  "... undecided leans to accept": {
+   "one_version": {
+    "repository": {
+     "rollouts": 11.480585934107461,
+     "rollouts_in_band": 39.690885812555365,
+     "accepted": 0.04516362994090072,
+     "wrong_accept": 0.20855363970366197,
+     "far_accept": 0.03808637602644971,
+     "wrong_edit": 0.34339308807442004,
+     "wrong_way": 0.0004709216833440104,
+     "rollouts_per_good": 321.18387041048106,
+     "learnability": 0.17578417623318157
+    },
+    "KodCode": {
+     "rollouts": 12.738380462140345,
+     "rollouts_in_band": 39.77595603006268,
+     "accepted": 0.06574590421845307,
+     "wrong_accept": 0.21239236383349824,
+     "far_accept": 0.03808854223276958,
+     "wrong_edit": 0.3424547920423776,
+     "wrong_way": 0.0007268654650159148,
+     "rollouts_per_good": 246.0002764416623,
+     "learnability": 0.17415614874268914
+    },
+    "flat": {
+     "rollouts": 18.80711835375903,
+     "rollouts_in_band": 39.40458604038741,
+     "accepted": 0.16205448096335204,
+     "wrong_accept": 0.19292573574023472,
+     "far_accept": 0.03695974018054975,
+     "wrong_edit": 0.34604999503252265,
+     "wrong_way": 0.0013427628798098354,
+     "rollouts_per_good": 143.7963010237637,
+     "learnability": 0.18116040849177456
+    }
+   },
+   "loop_good": {
+    "delivered": 0.865925,
+    "in_band": 0.8171319687039871,
+    "far": 0.027456188468978262,
+    "rollouts": 93.0026,
+    "edits": 2.7986,
+    "cost_per_good": 163.08009751616436,
+    "rollouts_per_good": 131.43850475214643,
+    "learnability": 0.17344419399916514,
+    "in_band_first": 0.7980218636127017,
+    "in_band_later": 0.8182540652891551,
+    "in_band_last": 0.8333333333333334,
+    "cost_per_good_32": 258.00487580821823
+   },
+   "loop_typical": {
+    "delivered": 0.7558,
+    "in_band": 0.7992855252712358,
+    "far": 0.02973670283143689,
+    "rollouts": 92.5138,
+    "edits": 3.29085,
+    "cost_per_good": 196.72339016719087,
+    "rollouts_per_good": 153.14318821387187,
+    "learnability": 0.1729051403878406,
+    "in_band_first": 0.7980218636127017,
+    "in_band_later": 0.7993712691180107,
+    "in_band_last": 0.8024598393574297,
+    "cost_per_good_32": 327.46399602714774
+   },
+   "loop_poor": {
+    "delivered": 0.524775,
+    "in_band": 0.7843361440617408,
+    "far": 0.03782573483874041,
+    "rollouts": 81.7099,
+    "edits": 3.846675,
+    "cost_per_good": 273.2830417881438,
+    "rollouts_per_good": 198.51773566569486,
+    "learnability": 0.17282396420651977,
+    "in_band_first": 0.7980218636127017,
+    "in_band_later": 0.7829575249082328,
+    "in_band_last": 0.7835406192114316,
+    "cost_per_good_32": 497.5789601554907
+   }
+  },
+  "accept at 0.7": {
+   "one_version": {
+    "repository": {
+     "rollouts": 10.23379690760956,
+     "rollouts_in_band": 26.18774341238882,
+     "accepted": 0.052130328790923636,
+     "wrong_accept": 0.2935636349041843,
+     "far_accept": 0.09410167213028807,
+     "wrong_edit": 0.3235142776395061,
+     "wrong_way": 0.00047088412624863603,
+     "rollouts_per_good": 277.8902328775456,
+     "learnability": 0.1729045131991025
+    },
+    "KodCode": {
+     "rollouts": 10.90158555797391,
+     "rollouts_in_band": 26.234810151417093,
+     "accepted": 0.07618910670658828,
+     "wrong_accept": 0.29972982392249364,
+     "far_accept": 0.09602643884175249,
+     "wrong_edit": 0.3225059142200843,
+     "wrong_way": 0.0007268102245230291,
+     "rollouts_per_good": 204.32953912681404,
+     "learnability": 0.1705352808972493
+    },
+    "flat": {
+     "rollouts": 14.527318093216174,
+     "rollouts_in_band": 26.028207313977113,
+     "accepted": 0.1842443538398758,
+     "wrong_accept": 0.26887984639270324,
+     "far_accept": 0.08550137190071737,
+     "wrong_edit": 0.32647619859656424,
+     "wrong_way": 0.0013426341626910187,
+     "rollouts_per_good": 107.84561780107319,
+     "learnability": 0.18059646843795713
+    }
+   },
+   "loop_good": {
+    "delivered": 0.89555,
+    "in_band": 0.733934453687678,
+    "far": 0.07322315895259897,
+    "rollouts": 65.7099,
+    "edits": 2.623625,
+    "cost_per_good": 131.90658400213002,
+    "rollouts_per_good": 99.97322277585485,
+    "learnability": 0.16981037613119968,
+    "in_band_first": 0.7184246265278407,
+    "in_band_later": 0.7349537381370304,
+    "in_band_last": 0.7702752293577981,
+    "cost_per_good_32": 227.70666768095546
+   },
+   "loop_typical": {
+    "delivered": 0.8038,
+    "in_band": 0.7164717591440657,
+    "far": 0.08167454590694202,
+    "rollouts": 67.7624,
+    "edits": 3.1192,
+    "cost_per_good": 160.99322799097067,
+    "rollouts_per_good": 117.66348324361869,
+    "learnability": 0.1696488652903182,
+    "in_band_first": 0.7184246265278407,
+    "in_band_later": 0.7163276892762916,
+    "in_band_last": 0.7347308488612836,
+    "cost_per_good_32": 290.9824622330265
+   },
+   "loop_poor": {
+    "delivered": 0.56765,
+    "in_band": 0.6974808420681758,
+    "far": 0.09548137056284682,
+    "rollouts": 63.958,
+    "edits": 3.709775,
+    "cost_per_good": 236.49984214181978,
+    "rollouts_per_good": 161.54069583885837,
+    "learnability": 0.16801883492378855,
+    "in_band_first": 0.7184246265278407,
+    "in_band_later": 0.6952236912718934,
+    "in_band_last": 0.694421315570358,
+    "cost_per_good_32": 461.377281050704
+   }
+  },
+  "accept at 0.9": {
+   "one_version": {
+    "repository": {
+     "rollouts": 12.640522463844388,
+     "rollouts_in_band": 55.63710777037193,
+     "accepted": 0.027795655999292315,
+     "wrong_accept": 0.09218444495099472,
+     "far_accept": 0.008392926568118256,
+     "wrong_edit": 0.5364787257300037,
+     "wrong_way": 0.00047157055588102246,
+     "rollouts_per_good": 500.94549650917867,
+     "learnability": 0.17884660868423305
+    },
+    "KodCode": {
+     "rollouts": 14.42855091921233,
+     "rollouts_in_band": 55.74424370186043,
+     "accepted": 0.04031145616619395,
+     "wrong_accept": 0.09376600491656159,
+     "far_accept": 0.008239047563485489,
+     "wrong_edit": 0.5361091223662162,
+     "wrong_way": 0.0007277985218814678,
+     "rollouts_per_good": 394.9606968180978,
+     "learnability": 0.1778944216443179
+    },
+    "flat": {
+     "rollouts": 22.951547703292412,
+     "rollouts_in_band": 55.28471462704792,
+     "accepted": 0.10126293769295583,
+     "wrong_accept": 0.0856568648442816,
+     "far_accept": 0.008603066209578916,
+     "wrong_edit": 0.5370546403737231,
+     "wrong_way": 0.0013451628083207077,
+     "rollouts_per_good": 247.88614062165527,
+     "learnability": 0.18200354760995974
+    }
+   },
+   "loop_good": {
+    "delivered": 0.717575,
+    "in_band": 0.9245026652266314,
+    "far": 0.004842699369403895,
+    "rollouts": 141.3366,
+    "edits": 3.373575,
+    "cost_per_good": 253.73108230328612,
+    "rollouts_per_good": 213.04883931263188,
+    "learnability": 0.17744595744834304,
+    "in_band_first": 0.9238665526090676,
+    "in_band_later": 0.9245296724050265,
+    "in_band_last": 0.9309021113243762,
+    "cost_per_good_32": 375.77781127524867
+   },
+   "loop_typical": {
+    "delivered": 0.5756,
+    "in_band": 0.9125694927032661,
+    "far": 0.006124044475330091,
+    "rollouts": 132.3395,
+    "edits": 3.81885,
+    "cost_per_good": 310.1048022464423,
+    "rollouts_per_good": 251.9432678120984,
+    "learnability": 0.1771374943236887,
+    "in_band_first": 0.9238665526090676,
+    "in_band_later": 0.9119652253488905,
+    "in_band_last": 0.9107505070993914,
+    "cost_per_good_32": 484.58940554947407
+   },
+   "loop_poor": {
+    "delivered": 0.376225,
+    "in_band": 0.9094291979533524,
+    "far": 0.00837264934547146,
+    "rollouts": 106.4813,
+    "edits": 4.22135,
+    "cost_per_good": 409.91407277509865,
+    "rollouts_per_good": 311.2123337717375,
+    "learnability": 0.17695107591141154,
+    "in_band_first": 0.9238665526090676,
+    "in_band_later": 0.9082132564841499,
+    "in_band_last": 0.9149510631117111,
+    "cost_per_good_32": 706.019289785182
+   }
+  },
+  "reach_cap_all": 0.00977530429523346,
+  "reach_cap_in_band": 0.08249199831982894,
+  "bootstrap": {
+   "lo": [
+    11.162768074066653,
+    0.1825857189803525,
+    0.3937576705066691
+   ],
+   "hi": [
+    11.743300635969318,
+    0.18664220312654078,
+    0.39468049062901783
+   ]
+  },
+  "npmle": {
+   "rollouts": 11.195573203867708,
+   "rollouts_in_band": 37.489153894203255,
+   "accepted": 0.03088991130733089,
+   "wrong_accept": 0.1279414773505321,
+   "far_accept": 0.0442139595148367,
+   "wrong_edit": 0.4849054487539911,
+   "wrong_way": 0.00028192730318361825,
+   "rollouts_per_good": 415.60813702165615,
+   "learnability": 0.20648395353491475
+  }
+ },
+ "0.25-0.75": {
+  "fixed 4": {
+   "one_version": {
+    "repository": {
+     "rollouts": 4.0,
+     "rollouts_in_band": 4.0,
+     "accepted": 0.18749830288287866,
+     "wrong_accept": 0.46330314073518686,
+     "far_accept": 0.359200894432944,
+     "wrong_edit": 0.1929081240500298,
+     "wrong_way": 0.00012797127893894163,
+     "rollouts_per_good": 39.749676304272086,
+     "learnability": 0.17451264447979686
+    },
+    "KodCode": {
+     "rollouts": 3.9999999999999996,
+     "rollouts_in_band": 4.0,
+     "accepted": 0.25064657668141543,
+     "wrong_accept": 0.47081655888269736,
+     "far_accept": 0.36717273233075953,
+     "wrong_edit": 0.19309060495772365,
+     "wrong_way": 0.00017087189270580008,
+     "rollouts_per_good": 30.157266082121065,
+     "learnability": 0.1730797002071302
+    },
+    "flat": {
+     "rollouts": 4.0,
+     "rollouts_in_band": 4.0,
+     "accepted": 0.6000003333332751,
+     "wrong_accept": 0.32421889973948304,
+     "far_accept": 0.21824015431100768,
+     "wrong_edit": 0.189062229166725,
+     "wrong_way": 0.00039061979168125,
+     "rollouts_per_good": 9.865121946138531,
+     "learnability": 0.19841258818374505
+    }
+   },
+   "loop_good": {
+    "delivered": 0.995225,
+    "in_band": 0.593282925971514,
+    "far": 0.3236454068175538,
+    "rollouts": 9.813,
+    "edits": 1.45325,
+    "cost_per_good": 36.30959437716996,
+    "rollouts_per_good": 16.61952747904141,
+    "learnability": 0.18404428203572396,
+    "in_band_first": 0.5316970731067069,
+    "in_band_later": 0.6078595837216527,
+    "in_band_last": 0.6418918918918919,
+    "cost_per_good_32": 95.37979507155559
+   },
+   "loop_typical": {
+    "delivered": 0.985325,
+    "in_band": 0.5215791743840865,
+    "far": 0.37452109709994164,
+    "rollouts": 11.1365,
+    "edits": 1.784125,
+    "cost_per_good": 49.44203920805565,
+    "rollouts_per_good": 21.669504305102883,
+    "learnability": 0.17336969714540146,
+    "in_band_first": 0.5316970731067069,
+    "in_band_later": 0.5191545574636723,
+    "in_band_last": 0.6864490603363007,
+    "cost_per_good_32": 132.75964391691394
+   },
+   "loop_poor": {
+    "delivered": 0.9022,
+    "in_band": 0.45804699623143424,
+    "far": 0.4426125027710042,
+    "rollouts": 13.0013,
+    "edits": 2.250325,
+    "cost_per_good": 75.02456140350877,
+    "rollouts_per_good": 31.461101028433152,
+    "learnability": 0.16091857101677592,
+    "in_band_first": 0.5316970731067069,
+    "in_band_later": 0.43833643612350276,
+    "in_band_last": 0.5039093041438624,
+    "cost_per_good_32": 205.71494252873563
+   }
+  },
+  "fixed 8": {
+   "one_version": {
+    "repository": {
+     "rollouts": 8.0,
+     "rollouts_in_band": 8.0,
+     "accepted": 0.15658839312006678,
+     "wrong_accept": 0.3412355420302085,
+     "far_accept": 0.23030186654981696,
+     "wrong_edit": 0.17265564473626538,
+     "wrong_way": 7.674465868837793e-06,
+     "rollouts_per_good": 77.55329594674588,
+     "learnability": 0.1965960802243539
+    },
+    "KodCode": {
+     "rollouts": 7.999999999999999,
+     "rollouts_in_band": 8.0,
+     "accepted": 0.2078991512319681,
+     "wrong_accept": 0.3460702730844866,
+     "far_accept": 0.23487190181250278,
+     "wrong_edit": 0.172933280981175,
+     "wrong_way": 1.02227754012409e-05,
+     "rollouts_per_good": 58.84454245558731,
+     "learnability": 0.19589213157122715
+    },
+    "flat": {
+     "rollouts": 8.0,
+     "rollouts_in_band": 8.0,
+     "accepted": 0.5555555555571889,
+     "wrong_accept": 0.25012474985558525,
+     "far_accept": 0.14816191523029462,
+     "wrong_edit": 0.1668052776148674,
+     "wrong_way": 2.4582750118874753e-05,
+     "rollouts_per_good": 19.203194127535802,
+     "learnability": 0.20909090908955935
+    }
+   },
+   "loop_good": {
+    "delivered": 0.99615,
+    "in_band": 0.6676203383024645,
+    "far": 0.21512824373839282,
+    "rollouts": 19.7518,
+    "edits": 1.468975,
+    "cost_per_good": 47.37027291181114,
+    "rollouts_per_good": 29.69972182542666,
+    "learnability": 0.2008306345384839,
+    "in_band_first": 0.6480552070263488,
+    "in_band_later": 0.6713474753510607,
+    "in_band_last": 0.7819314641744548,
+    "cost_per_good_32": 100.3819261709646
+   },
+   "loop_typical": {
+    "delivered": 0.987625,
+    "in_band": 0.6664219719022908,
+    "far": 0.22164283002151627,
+    "rollouts": 22.7332,
+    "edits": 1.84165,
+    "cost_per_good": 56.92467808713488,
+    "rollouts_per_good": 34.53975006647168,
+    "learnability": 0.1982099608574962,
+    "in_band_first": 0.6480552070263488,
+    "in_band_later": 0.6699568354010081,
+    "in_band_last": 0.7924528301886793,
+    "cost_per_good_32": 124.07946214912445
+   },
+   "loop_poor": {
+    "delivered": 0.8731,
+    "in_band": 0.610411178559157,
+    "far": 0.27453899896919026,
+    "rollouts": 27.9154,
+    "edits": 2.489425,
+    "cost_per_good": 89.7472558401351,
+    "rollouts_per_good": 52.37902242236608,
+    "learnability": 0.19006557071982172,
+    "in_band_first": 0.6480552070263488,
+    "in_band_later": 0.6020036429872495,
+    "in_band_last": 0.6419420094403236,
+    "cost_per_good_32": 201.85195609344217
+   }
+  },
+  "fixed 16": {
+   "one_version": {
+    "repository": {
+     "rollouts": 16.0,
+     "rollouts_in_band": 16.0,
+     "accepted": 0.14072587678571338,
+     "wrong_accept": 0.240334934027048,
+     "far_accept": 0.13151485948794223,
+     "wrong_edit": 0.14258179688165773,
+     "wrong_way": 4.338865734905431e-08,
+     "rollouts_per_good": 149.66624548040335,
+     "learnability": 0.2107958896732768
+    },
+    "KodCode": {
+     "rollouts": 15.999999999999998,
+     "rollouts_in_band": 16.0,
+     "accepted": 0.186181603407652,
+     "wrong_accept": 0.2433064672127707,
+     "far_accept": 0.13384918030024362,
+     "wrong_edit": 0.14293544042570383,
+     "wrong_way": 5.770667784109756e-08,
+     "rollouts_per_good": 113.56988716247959,
+     "learnability": 0.21044849423178247
+    },
+    "flat": {
+     "rollouts": 16.0,
+     "rollouts_in_band": 16.0,
+     "accepted": 0.5294117647058822,
+     "wrong_accept": 0.18318814345446496,
+     "far_accept": 0.08871850431088699,
+     "wrong_edit": 0.1351403871870808,
+     "wrong_way": 1.4355222936284816e-07,
+     "rollouts_per_good": 37.000224690711775,
+     "learnability": 0.21734892787524374
+    }
+   },
+   "loop_good": {
+    "delivered": 0.999,
+    "in_band": 0.8102852852852853,
+    "far": 0.07945445445445445,
+    "rollouts": 36.2632,
+    "edits": 1.26645,
+    "cost_per_good": 57.31467926742642,
+    "rollouts_per_good": 44.798418728188025,
+    "learnability": 0.21619299370833775,
+    "in_band_first": 0.7541125541125541,
+    "in_band_later": 0.8197747550095071,
+    "in_band_last": 0.9105691056910569,
+    "cost_per_good_32": 94.86346088514162
+   },
+   "loop_typical": {
+    "delivered": 0.989225,
+    "in_band": 0.775733528772524,
+    "far": 0.11852712982385201,
+    "rollouts": 44.7056,
+    "edits": 1.7941,
+    "cost_per_good": 76.9615898354781,
+    "rollouts_per_good": 58.25782700765597,
+    "learnability": 0.2129334833102789,
+    "in_band_first": 0.7541125541125541,
+    "in_band_later": 0.7794283008818134,
+    "in_band_last": 0.8385876418663304,
+    "cost_per_good_32": 133.07287831894445
+   },
+   "loop_poor": {
+    "delivered": 0.871475,
+    "in_band": 0.7358214521357469,
+    "far": 0.15057804297312027,
+    "rollouts": 56.822,
+    "edits": 2.551375,
+    "cost_per_good": 120.44132553606238,
+    "rollouts_per_good": 88.61130604288499,
+    "learnability": 0.208085467013777,
+    "in_band_first": 0.7541125541125541,
+    "in_band_later": 0.7321895200110026,
+    "in_band_last": 0.7537891545975076,
+    "cost_per_good_32": 215.93138401559455
+   }
+  },
+  "fixed 32": {
+   "one_version": {
+    "repository": {
+     "rollouts": 32.0,
+     "rollouts_in_band": 32.0,
+     "accepted": 0.13271681904097976,
+     "wrong_accept": 0.1657328791342613,
+     "far_accept": 0.06574374331257551,
+     "wrong_edit": 0.11196992800154314,
+     "wrong_way": 2.71281817263018e-12,
+     "rollouts_per_good": 289.0140037228359,
+     "learnability": 0.2189529924097106
+    },
+    "KodCode": {
+     "rollouts": 31.999999999999996,
+     "rollouts_in_band": 32.0,
+     "accepted": 0.17527650808366158,
+     "wrong_accept": 0.16754329637373372,
+     "far_accept": 0.06680206878969512,
+     "wrong_edit": 0.11234926696309018,
+     "wrong_way": 3.6047786610990323e-12,
+     "rollouts_per_good": 219.3131187731823,
+     "learnability": 0.2187634808577004
+    },
+    "flat": {
+     "rollouts": 32.0,
+     "rollouts_in_band": 32.0,
+     "accepted": 0.5151515151515151,
+     "wrong_accept": 0.13036706575660956,
+     "far_accept": 0.046039843040475155,
+     "wrong_edit": 0.10401455259771897,
+     "wrong_way": 9.150663984306922e-12,
+     "rollouts_per_good": 71.42973157159457,
+     "learnability": 0.22268907563025211
+    }
+   },
+   "loop_good": {
+    "delivered": 0.99995,
+    "in_band": 0.935946797339867,
+    "far": 0.01727586379318966,
+    "rollouts": 65.0624,
+    "edits": 1.0332,
+    "cost_per_good": 78.35025109520248,
+    "rollouts_per_good": 69.5185383053745,
+    "learnability": 0.23008643721610417,
+    "in_band_first": 0.8254646840148699,
+    "in_band_later": 0.9531168756138425,
+    "in_band_last": 0.88,
+    "cost_per_good_32": 104.84538946468639
+   },
+   "loop_typical": {
+    "delivered": 0.991775,
+    "in_band": 0.8496634821406065,
+    "far": 0.053489954878878775,
+    "rollouts": 85.7024,
+    "edits": 1.6782,
+    "cost_per_good": 117.63491262942415,
+    "rollouts_per_good": 101.70279170498709,
+    "learnability": 0.22062018221656574,
+    "in_band_first": 0.8254646840148699,
+    "in_band_later": 0.8534600915692164,
+    "in_band_last": 0.9088098918083463,
+    "cost_per_good_32": 165.43127540273534
+   },
+   "loop_poor": {
+    "delivered": 0.876025,
+    "in_band": 0.8235210182357809,
+    "far": 0.07028908992323278,
+    "rollouts": 113.3504,
+    "edits": 2.5422,
+    "cost_per_good": 185.31101639117026,
+    "rollouts_per_good": 157.1201441591295,
+    "learnability": 0.21784414221937579,
+    "in_band_first": 0.8254646840148699,
+    "in_band_later": 0.823168470381983,
+    "in_band_last": 0.8340730624786616,
+    "cost_per_good_32": 269.8836330872925
+   }
+  },
+  "fixed 64": {
+   "one_version": {
+    "repository": {
+     "rollouts": 64.0,
+     "rollouts_in_band": 64.0,
+     "accepted": 0.1287013742439853,
+     "wrong_accept": 0.11364630815862518,
+     "far_accept": 0.027236320513033232,
+     "wrong_edit": 0.08507220156684753,
+     "wrong_way": 2.4148509169163585e-20,
+     "rollouts_per_good": 561.0347110975974,
+     "learnability": 0.22333284278813734
+    },
+    "KodCode": {
+     "rollouts": 63.99999999999999,
+     "rollouts_in_band": 64.0,
+     "accepted": 0.1698246668725604,
+     "wrong_accept": 0.11476302011766254,
+     "far_accept": 0.02764141488163308,
+     "wrong_edit": 0.08542975486724633,
+     "wrong_way": 3.207256660401929e-20,
+     "rollouts_per_good": 425.7156881708272,
+     "learnability": 0.2232129181730824
+    },
+    "flat": {
+     "rollouts": 64.0,
+     "rollouts_in_band": 64.0,
+     "accepted": 0.5076923076923077,
+     "wrong_accept": 0.0915848047888906,
+     "far_accept": 0.01961181736999989,
+     "wrong_edit": 0.0776091864010274,
+     "wrong_way": 8.23334284869678e-20,
+     "rollouts_per_good": 138.76981222370512,
+     "learnability": 0.2257651138248153
+    }
+   },
+   "loop_good": {
+    "delivered": 1.0,
+    "in_band": 0.962175,
+    "far": 0.006225,
+    "rollouts": 126.52,
+    "edits": 0.976875,
+    "cost_per_good": 139.615974225063,
+    "rollouts_per_good": 131.49375113674748,
+    "learnability": 0.23322867850936105,
+    "in_band_first": 0.8795319393823134,
+    "in_band_later": 0.9745594618679392,
+    "in_band_last": 1.0,
+    "cost_per_good_32": 163.98264349000962
+   },
+   "loop_typical": {
+    "delivered": 0.993875,
+    "in_band": 0.9024022135580431,
+    "far": 0.02128034209533392,
+    "rollouts": 162.2224,
+    "edits": 1.534725,
+    "cost_per_good": 194.56468292682928,
+    "rollouts_per_good": 180.87514982578398,
+    "learnability": 0.2249676564551094,
+    "in_band_first": 0.8795319393823134,
+    "in_band_later": 0.9058537432690638,
+    "in_band_last": 0.9188640973630832,
+    "cost_per_good_32": 235.63328222996515
+   },
+   "loop_poor": {
+    "delivered": 0.8767,
+    "in_band": 0.8803752709022471,
+    "far": 0.02942853883882742,
+    "rollouts": 224.2576,
+    "edits": 2.504025,
+    "cost_per_good": 316.50931234411945,
+    "rollouts_per_good": 290.5549833187575,
+    "learnability": 0.2225903121777431,
+    "in_band_first": 0.8795319393823134,
+    "in_band_later": 0.8805225255401106,
+    "in_band_last": 0.8958257713248639,
+    "cost_per_good_32": 394.3722994202053
+   }
+  },
+  "fixed 96": {
+   "one_version": {
+    "repository": {
+     "rollouts": 96.0,
+     "rollouts_in_band": 96.00000000000001,
+     "accepted": 0.12736188985042357,
+     "wrong_accept": 0.09119821985434833,
+     "far_accept": 0.014266627245551661,
+     "wrong_edit": 0.07166388821735059,
+     "wrong_way": 3.136787924580305e-28,
+     "rollouts_per_good": 829.3972084368585,
+     "learnability": 0.22484037946609872
+    },
+    "KodCode": {
+     "rollouts": 96.0,
+     "rollouts_in_band": 96.00000000000001,
+     "accepted": 0.16800835098872519,
+     "wrong_accept": 0.09204800297105135,
+     "far_accept": 0.014470997744887266,
+     "wrong_edit": 0.07199459428105963,
+     "wrong_way": 4.165373218753114e-28,
+     "rollouts_per_good": 629.3286098677721,
+     "learnability": 0.22474188367776532
+    },
+    "flat": {
+     "rollouts": 96.0,
+     "rollouts_in_band": 96.0,
+     "accepted": 0.5051546391752577,
+     "wrong_accept": 0.07432478201877162,
+     "far_accept": 0.01040184693447246,
+     "wrong_edit": 0.06478173853442909,
+     "wrong_way": 1.0734931369886383e-27,
+     "rollouts_per_good": 205.29966951149862,
+     "learnability": 0.22686044114615544
+    }
+   },
+   "loop_good": {
+    "delivered": 1.0,
+    "in_band": 0.95335,
+    "far": 0.005075,
+    "rollouts": 195.5688,
+    "edits": 1.037175,
+    "cost_per_good": 213.84192584045732,
+    "rollouts_per_good": 205.13851156448314,
+    "learnability": 0.229968810224095,
+    "in_band_first": 0.9019759783029834,
+    "in_band_later": 0.9609621677478616,
+    "in_band_last": 1.0,
+    "cost_per_good_32": 239.95216866837993
+   },
+   "loop_typical": {
+    "delivered": 0.995125,
+    "in_band": 0.9247330737344555,
+    "far": 0.010400703429217435,
+    "rollouts": 236.4648,
+    "edits": 1.463175,
+    "cost_per_good": 269.684262001141,
+    "rollouts_per_good": 256.96411203781685,
+    "learnability": 0.22679183329984842,
+    "in_band_first": 0.9019759783029834,
+    "in_band_later": 0.9281240077360505,
+    "in_band_last": 0.9378109452736318,
+    "cost_per_good_32": 307.8447118911136
+   },
+   "loop_poor": {
+    "delivered": 0.881575,
+    "in_band": 0.9027309077503332,
+    "far": 0.015313501403737629,
+    "rollouts": 332.4528,
+    "edits": 2.46305,
+    "cost_per_good": 442.5058272861496,
+    "rollouts_per_good": 417.74611252473846,
+    "learnability": 0.22425345422631066,
+    "in_band_first": 0.9019759783029834,
+    "in_band_later": 0.9028603700873725,
+    "in_band_last": 0.9157495256166983,
+    "cost_per_good_32": 516.7849715703829
+   }
+  },
+  "90% interval, max 96": {
+   "one_version": {
+    "repository": {
+     "rollouts": 20.761902039020978,
+     "rollouts_in_band": 42.228941245532305,
+     "accepted": 0.12694918108476944,
+     "wrong_accept": 0.09757338088422157,
+     "far_accept": 0.018964328191254133,
+     "wrong_edit": 0.08116319736203331,
+     "wrong_way": 7.736103243361864e-10,
+     "rollouts_per_good": 181.22801622049744,
+     "learnability": 0.224417797362853
+    },
+    "KodCode": {
+     "rollouts": 23.69450232532705,
+     "rollouts_in_band": 42.283800994585015,
+     "accepted": 0.1674785307984496,
+     "wrong_accept": 0.09851549567923823,
+     "far_accept": 0.01925067577353184,
+     "wrong_edit": 0.08151058220967974,
+     "wrong_way": 1.0289007510217373e-09,
+     "rollouts_per_good": 156.9387477284422,
+     "learnability": 0.22431076439582193
+    },
+    "flat": {
+     "rollouts": 39.84046276981364,
+     "rollouts_in_band": 41.06962632751153,
+     "accepted": 0.5027375476276368,
+     "wrong_accept": 0.07896576471673214,
+     "far_accept": 0.013605375837555125,
+     "wrong_edit": 0.07392301454518818,
+     "wrong_way": 2.5593698257215016e-09,
+     "rollouts_per_good": 86.04136242571093,
+     "learnability": 0.22659495402573268
+    }
+   },
+   "loop_good": {
+    "delivered": 0.99925,
+    "in_band": 0.9097573179884914,
+    "far": 0.016687515636727546,
+    "rollouts": 86.9932,
+    "edits": 1.447,
+    "cost_per_good": 108.42801749030608,
+    "rollouts_per_good": 95.69419464840635,
+    "learnability": 0.22583655386101395,
+    "in_band_first": 0.9012345679012346,
+    "in_band_later": 0.9110046749075057,
+    "in_band_last": 0.924812030075188,
+    "cost_per_good_32": 146.6294860160053
+   },
+   "loop_typical": {
+    "delivered": 0.986725,
+    "in_band": 0.9106640654691023,
+    "far": 0.016696648002229596,
+    "rollouts": 97.1015,
+    "edits": 1.956925,
+    "cost_per_good": 125.48412764655149,
+    "rollouts_per_good": 108.06165317307959,
+    "learnability": 0.22531839716886518,
+    "in_band_first": 0.9012345679012346,
+    "in_band_later": 0.9120642495489728,
+    "in_band_last": 0.9383983572895277,
+    "cost_per_good_32": 177.75155106696712
+   },
+   "loop_poor": {
+    "delivered": 0.832625,
+    "in_band": 0.8952409548115898,
+    "far": 0.021618375619276386,
+    "rollouts": 106.6866,
+    "edits": 2.772375,
+    "cost_per_good": 172.88113764421786,
+    "rollouts_per_good": 143.12664341293265,
+    "learnability": 0.2236130064208169,
+    "in_band_first": 0.9012345679012346,
+    "in_band_later": 0.8941564428054748,
+    "in_band_last": 0.9010663507109005,
+    "cost_per_good_32": 262.14462033807354
+   }
+  },
+  "0.8 / 0.2, batches of 8, max 32": {
+   "one_version": {
+    "repository": {
+     "rollouts": 10.36910397204148,
+     "rollouts_in_band": 14.559733870603582,
+     "accepted": 0.12265377532346963,
+     "wrong_accept": 0.17866513404909892,
+     "far_accept": 0.0905375503259704,
+     "wrong_edit": 0.1920253027497179,
+     "wrong_way": 2.639525662182679e-07,
+     "rollouts_per_good": 102.92954419098618,
+     "learnability": 0.21724289940875294
+    },
+    "KodCode": {
+     "rollouts": 11.184822153932709,
+     "rollouts_in_band": 14.567050602639238,
+     "accepted": 0.16207021004192362,
+     "wrong_accept": 0.18102993144039572,
+     "far_accept": 0.09228245224594793,
+     "wrong_edit": 0.19252706743473583,
+     "wrong_way": 3.51411722743023e-07,
+     "rollouts_per_good": 84.26706316272436,
+     "learnability": 0.21695974871742538
+    },
+    "flat": {
+     "rollouts": 14.723537202916042,
+     "rollouts_in_band": 14.404939146199348,
+     "accepted": 0.4727259566998889,
+     "wrong_accept": 0.13423548565711407,
+     "far_accept": 0.059436829309393945,
+     "wrong_edit": 0.18146128336088913,
+     "wrong_way": 8.54863289036241e-07,
+     "rollouts_per_good": 35.97517601456979,
+     "learnability": 0.2224773482412249
+    }
+   },
+   "loop_good": {
+    "delivered": 0.994825,
+    "in_band": 0.847686779081748,
+    "far": 0.07531475385117986,
+    "rollouts": 36.498,
+    "edits": 1.6906,
+    "cost_per_good": 59.317917704257084,
+    "rollouts_per_good": 43.27997154037709,
+    "learnability": 0.22153343504691628,
+    "in_band_first": 0.8167877320419693,
+    "in_band_later": 0.8520825559032064,
+    "in_band_last": 0.9152542372881356,
+    "cost_per_good_32": 107.43175619589708
+   },
+   "loop_typical": {
+    "delivered": 0.97425,
+    "in_band": 0.8402617397998461,
+    "far": 0.0779317423659225,
+    "rollouts": 41.4594,
+    "edits": 2.134475,
+    "cost_per_good": 71.50429073140937,
+    "rollouts_per_good": 50.645167201099405,
+    "learnability": 0.21958914013144684,
+    "in_band_first": 0.8167877320419693,
+    "in_band_later": 0.8436820132886459,
+    "in_band_last": 0.8928813559322034,
+    "cost_per_good_32": 134.0816613223393
+   },
+   "loop_poor": {
+    "delivered": 0.806075,
+    "in_band": 0.8048258536736655,
+    "far": 0.10030084049251001,
+    "rollouts": 47.942,
+    "edits": 2.877375,
+    "cost_per_good": 109.3811175337187,
+    "rollouts_per_good": 73.8990366088632,
+    "learnability": 0.21539456928018746,
+    "in_band_first": 0.8167877320419693,
+    "in_band_later": 0.802653278117785,
+    "in_band_last": 0.8208487610367416,
+    "cost_per_good_32": 215.82736030828514
+   }
+  },
+  "0.8 / 0.2, batches of 8, max 96": {
+   "one_version": {
+    "repository": {
+     "rollouts": 11.504895765889003,
+     "rollouts_in_band": 18.471514510828694,
+     "accepted": 0.13213839069608424,
+     "wrong_accept": 0.1765411725944539,
+     "far_accept": 0.0857935346253313,
+     "wrong_edit": 0.12729496091744286,
+     "wrong_way": 2.6385859006862714e-07,
+     "rollouts_per_good": 105.73329964503533,
+     "learnability": 0.21686840565817256
+    },
+    "KodCode": {
+     "rollouts": 12.696094571150827,
+     "rollouts_in_band": 18.49054783831158,
+     "accepted": 0.17460814682366127,
+     "wrong_accept": 0.17881310830301397,
+     "far_accept": 0.08743323348806534,
+     "wrong_edit": 0.12770524737776134,
+     "wrong_way": 3.5128683222178966e-07,
+     "rollouts_per_good": 88.54491745887042,
+     "learnability": 0.2165986959030363
+    },
+    "flat": {
+     "rollouts": 18.482976305651984,
+     "rollouts_in_band": 18.070043578961858,
+     "accepted": 0.5086723159248604,
+     "wrong_accept": 0.13372207590645346,
+     "far_accept": 0.05654583158748495,
+     "wrong_edit": 0.11869680423351059,
+     "wrong_way": 8.545471444494529e-07,
+     "rollouts_per_good": 41.94464832180013,
+     "learnability": 0.2218776817049217
+    }
+   },
+   "loop_good": {
+    "delivered": 0.9971,
+    "in_band": 0.8450255741650787,
+    "far": 0.07484204192157257,
+    "rollouts": 42.9468,
+    "edits": 1.60055,
+    "cost_per_good": 66.1676408628312,
+    "rollouts_per_good": 50.97089279886064,
+    "learnability": 0.22065941027157646,
+    "in_band_first": 0.8215821956237143,
+    "in_band_later": 0.8486550655818398,
+    "in_band_last": 0.9080459770114943,
+    "cost_per_good_32": 111.7578850547429
+   },
+   "loop_typical": {
+    "delivered": 0.983275,
+    "in_band": 0.8371259311993084,
+    "far": 0.07714016933207903,
+    "rollouts": 47.7302,
+    "edits": 2.02935,
+    "cost_per_good": 77.70994684889901,
+    "rollouts_per_good": 57.98657555049355,
+    "learnability": 0.21859427066430745,
+    "in_band_first": 0.8215821956237143,
+    "in_band_later": 0.8395715630885122,
+    "in_band_last": 0.8772845953002611,
+    "cost_per_good_32": 136.8800607441154
+   },
+   "loop_poor": {
+    "delivered": 0.827625,
+    "in_band": 0.8042591753511554,
+    "far": 0.1007098625585259,
+    "rollouts": 54.2392,
+    "edits": 2.780175,
+    "cost_per_good": 114.90043192488262,
+    "rollouts_per_good": 81.4861220657277,
+    "learnability": 0.2146655147036864,
+    "in_band_first": 0.8215821956237143,
+    "in_band_later": 0.8009222566467324,
+    "in_band_last": 0.816409659586849,
+    "cost_per_good_32": 215.1433615023474
+   }
+  },
+  "0.8 / 0.2, max 32": {
+   "one_version": {
+    "repository": {
+     "rollouts": 9.858402301934728,
+     "rollouts_in_band": 13.542186013918744,
+     "accepted": 0.12366191101521304,
+     "wrong_accept": 0.18212566600575475,
+     "far_accept": 0.09230938401318808,
+     "wrong_edit": 0.1888164890280502,
+     "wrong_way": 2.818450191021531e-07,
+     "rollouts_per_good": 97.47292610133825,
+     "learnability": 0.21688198675428363
+    },
+    "KodCode": {
+     "rollouts": 10.492608549496705,
+     "rollouts_in_band": 13.548639870765268,
+     "accepted": 0.1634130636738143,
+     "wrong_accept": 0.184518780595293,
+     "far_accept": 0.09407631146641554,
+     "wrong_edit": 0.189305018624748,
+     "wrong_way": 3.7521549706584116e-07,
+     "rollouts_per_good": 78.73770189121574,
+     "learnability": 0.21659646163028606
+    },
+    "flat": {
+     "rollouts": 13.468007858143725,
+     "rollouts_in_band": 13.405610700424269,
+     "accepted": 0.475982168849589,
+     "wrong_accept": 0.13708118119371973,
+     "far_accept": 0.06075512560444813,
+     "wrong_edit": 0.1785320581669224,
+     "wrong_way": 9.136978640945431e-07,
+     "rollouts_per_good": 32.79009970392838,
+     "learnability": 0.22216914104763874
+    }
+   },
+   "loop_good": {
+    "delivered": 0.9938,
+    "in_band": 0.8432783256188368,
+    "far": 0.07861239686053532,
+    "rollouts": 33.6282,
+    "edits": 1.6839,
+    "cost_per_good": 56.201181313764096,
+    "rollouts_per_good": 40.126722749239306,
+    "learnability": 0.22091761789491907,
+    "in_band_first": 0.8117927337701013,
+    "in_band_later": 0.8478467521244419,
+    "in_band_last": 0.904,
+    "cost_per_good_32": 104.42455700733848
+   },
+   "loop_typical": {
+    "delivered": 0.97395,
+    "in_band": 0.8375943323579239,
+    "far": 0.07785307253965809,
+    "rollouts": 38.1432,
+    "edits": 2.1347,
+    "cost_per_good": 67.69121387637523,
+    "rollouts_per_good": 46.75701020501977,
+    "learnability": 0.2191726922171547,
+    "in_band_first": 0.8117927337701013,
+    "in_band_later": 0.8414256655169364,
+    "in_band_last": 0.8925233644859814,
+    "cost_per_good_32": 130.4938248904416
+   },
+   "loop_poor": {
+    "delivered": 0.8104,
+    "in_band": 0.797137216189536,
+    "far": 0.1062129812438302,
+    "rollouts": 44.004,
+    "edits": 2.862625,
+    "cost_per_good": 103.56811145510837,
+    "rollouts_per_good": 68.11764705882354,
+    "learnability": 0.2147080233017748,
+    "in_band_first": 0.8117927337701013,
+    "in_band_later": 0.7944409949231163,
+    "in_band_last": 0.8136490250696379,
+    "cost_per_good_32": 209.9195046439629
+   }
+  },
+  "0.8 / 0.2, max 64": {
+   "one_version": {
+    "repository": {
+     "rollouts": 10.397604737557952,
+     "rollouts_in_band": 15.38229880456098,
+     "accepted": 0.13002668072056905,
+     "wrong_accept": 0.18187373540179583,
+     "far_accept": 0.08974918157599977,
+     "wrong_edit": 0.14680285757749176,
+     "wrong_way": 2.8177248720339965e-07,
+     "rollouts_per_good": 97.7418359602297,
+     "learnability": 0.21658520285199584
+    },
+    "KodCode": {
+     "rollouts": 11.210246741346648,
+     "rollouts_in_band": 15.393928668430506,
+     "accepted": 0.17182894796968065,
+     "wrong_accept": 0.1842156976121807,
+     "far_accept": 0.0914533748052372,
+     "wrong_edit": 0.1472368523572741,
+     "wrong_way": 3.75119105188369e-07,
+     "rollouts_per_good": 79.97301997545438,
+     "learnability": 0.21630782969633627
+    },
+    "flat": {
+     "rollouts": 15.244964143929757,
+     "rollouts_in_band": 15.136609967498575,
+     "accepted": 0.49999179249077086,
+     "wrong_accept": 0.13767661346700258,
+     "far_accept": 0.05928026635614666,
+     "wrong_edit": 0.13769076852130957,
+     "wrong_way": 9.13453854665101e-07,
+     "rollouts_per_good": 35.3584621094399,
+     "learnability": 0.22173915291052881
+    }
+   },
+   "loop_good": {
+    "delivered": 0.99555,
+    "in_band": 0.8400632816031339,
+    "far": 0.07729395811360555,
+    "rollouts": 36.6332,
+    "edits": 1.629725,
+    "cost_per_good": 59.39198278181329,
+    "rollouts_per_good": 43.80258870654351,
+    "learnability": 0.22008141883253632,
+    "in_band_first": 0.8129865198405164,
+    "in_band_later": 0.8441904210678628,
+    "in_band_last": 0.9211195928753181,
+    "cost_per_good_32": 106.16016500762264
+   },
+   "loop_typical": {
+    "delivered": 0.9793,
+    "in_band": 0.8365669355662207,
+    "far": 0.07691718574491985,
+    "rollouts": 40.9458,
+    "edits": 2.0656,
+    "cost_per_good": 70.15025938358255,
+    "rollouts_per_good": 49.979615501983524,
+    "learnability": 0.2186928271596612,
+    "in_band_first": 0.8129865198405164,
+    "in_band_later": 0.8402300545642236,
+    "in_band_last": 0.8843797856049005,
+    "cost_per_good_32": 130.66219102837962
+   },
+   "loop_poor": {
+    "delivered": 0.820675,
+    "in_band": 0.799585706887623,
+    "far": 0.10241569439790417,
+    "rollouts": 46.68,
+    "edits": 2.803575,
+    "cost_per_good": 105.31636696129229,
+    "rollouts_per_good": 71.13684852179213,
+    "learnability": 0.2145174218606597,
+    "in_band_first": 0.8129865198405164,
+    "in_band_later": 0.7970246734397678,
+    "in_band_last": 0.816961736150771,
+    "cost_per_good_32": 207.85492227979273
+   }
+  },
+  "0.8 / 0.2, max 96": {
+   "one_version": {
+    "repository": {
+     "rollouts": 10.627800390181338,
+     "rollouts_in_band": 16.193921615251774,
+     "accepted": 0.13184957768263594,
+     "wrong_accept": 0.18192503186152154,
+     "far_accept": 0.08884783110782718,
+     "wrong_edit": 0.13489578493428986,
+     "wrong_way": 2.81772487201283e-07,
+     "rollouts_per_good": 98.53069400567799,
+     "learnability": 0.21643964858475803
+    },
+    "KodCode": {
+     "rollouts": 11.516268202946977,
+     "rollouts_in_band": 16.208483513076445,
+     "accepted": 0.17424106356263602,
+     "wrong_accept": 0.18424998677718626,
+     "far_accept": 0.09053102907329112,
+     "wrong_edit": 0.13530220510339788,
+     "wrong_way": 3.7511910518555773e-07,
+     "rollouts_per_good": 81.02222543951184,
+     "learnability": 0.21616484166697983
+    },
+    "flat": {
+     "rollouts": 16.01835763075279,
+     "rollouts_in_band": 15.886695978769215,
+     "accepted": 0.5067503868734693,
+     "wrong_accept": 0.1380086895057303,
+     "far_accept": 0.0587456472118297,
+     "wrong_edit": 0.1263711398509201,
+     "wrong_way": 9.134538546578923e-07,
+     "rollouts_per_good": 36.67085271889792,
+     "learnability": 0.22155212158923296
+    }
+   },
+   "loop_good": {
+    "delivered": 0.99655,
+    "in_band": 0.8347047313230646,
+    "far": 0.0795494455872761,
+    "rollouts": 37.5687,
+    "edits": 1.60045,
+    "cost_per_good": 60.55636702431401,
+    "rollouts_per_good": 45.16418717879362,
+    "learnability": 0.21958385181356502,
+    "in_band_first": 0.813248502994012,
+    "in_band_later": 0.8380265368793094,
+    "in_band_last": 0.9123376623376623,
+    "cost_per_good_32": 106.73290656087518
+   },
+   "loop_typical": {
+    "delivered": 0.981975,
+    "in_band": 0.8333206038850276,
+    "far": 0.07973726418697014,
+    "rollouts": 42.3475,
+    "edits": 2.04145,
+    "cost_per_good": 71.70854209947451,
+    "rollouts_per_good": 51.75058047170964,
+    "learnability": 0.2183740802580301,
+    "in_band_first": 0.813248502994012,
+    "in_band_later": 0.83648150876676,
+    "in_band_last": 0.8906976744186047,
+    "cost_per_good_32": 131.58242698276916
+   },
+   "loop_poor": {
+    "delivered": 0.82545,
+    "in_band": 0.7972015264401235,
+    "far": 0.10258041068508086,
+    "rollouts": 48.0612,
+    "edits": 2.7834,
+    "cost_per_good": 106.87394574880328,
+    "rollouts_per_good": 73.03578755413723,
+    "learnability": 0.21418514430757216,
+    "in_band_first": 0.813248502994012,
+    "in_band_later": 0.7941027679410276,
+    "in_band_last": 0.8072642062097246,
+    "cost_per_good_32": 208.38842033280147
+   }
+  },
+  "... undecided leans to accept": {
+   "one_version": {
+    "repository": {
+     "rollouts": 10.627800390181338,
+     "rollouts_in_band": 16.193921615251774,
+     "accepted": 0.13438422312685433,
+     "wrong_accept": 0.18610123353915278,
+     "far_accept": 0.08867252399235274,
+     "wrong_edit": 0.122766403305502,
+     "wrong_way": 2.81772487201283e-07,
+     "rollouts_per_good": 97.16832439939809,
+     "learnability": 0.21597282192860615
+    },
+    "KodCode": {
+     "rollouts": 11.516268202946977,
+     "rollouts_in_band": 16.208483513076445,
+     "accepted": 0.17760372409895803,
+     "wrong_accept": 0.18842859597992745,
+     "far_accept": 0.09033626647613144,
+     "wrong_edit": 0.1231293118248331,
+     "wrong_way": 3.7511910518555773e-07,
+     "rollouts_per_good": 79.89745879288174,
+     "learnability": 0.21569977006754118
+    },
+    "flat": {
+     "rollouts": 16.01835763075279,
+     "rollouts_in_band": 15.886695978769215,
+     "accepted": 0.5156341727878895,
+     "wrong_accept": 0.14198495724702678,
+     "far_accept": 0.05886129866531769,
+     "wrong_edit": 0.11515624638100992,
+     "wrong_way": 9.134538546578923e-07,
+     "rollouts_per_good": 36.20607042822664,
+     "learnability": 0.22106999300673116
+    }
+   },
+   "loop_good": {
+    "delivered": 0.996575,
+    "in_band": 0.8299676391641372,
+    "far": 0.08040037127160525,
+    "rollouts": 37.5081,
+    "edits": 1.58405,
+    "cost_per_good": 60.66858092791295,
+    "rollouts_per_good": 45.34755931691099,
+    "learnability": 0.21886181249275632,
+    "in_band_first": 0.8070239619535394,
+    "in_band_later": 0.8336143737643912,
+    "in_band_last": 0.9011976047904192,
+    "cost_per_good_32": 106.63164576091886
+   },
+   "loop_typical": {
+    "delivered": 0.983,
+    "in_band": 0.8241098677517803,
+    "far": 0.07942522889114954,
+    "rollouts": 41.7351,
+    "edits": 2.01415,
+    "cost_per_good": 71.4088384150105,
+    "rollouts_per_good": 51.51845451178867,
+    "learnability": 0.21749590257706766,
+    "in_band_first": 0.8070239619535394,
+    "in_band_later": 0.8268691105662718,
+    "in_band_last": 0.873015873015873,
+    "cost_per_good_32": 131.07999012467596
+   },
+   "loop_poor": {
+    "delivered": 0.83285,
+    "in_band": 0.791709191330972,
+    "far": 0.10395029116887795,
+    "rollouts": 47.7481,
+    "edits": 2.743875,
+    "cost_per_good": 105.70479620853081,
+    "rollouts_per_good": 72.41418009478673,
+    "learnability": 0.21352561805457757,
+    "in_band_first": 0.8070239619535394,
+    "in_band_later": 0.7887025532373325,
+    "in_band_last": 0.8127407407407408,
+    "cost_per_good_32": 205.57664454976302
+   }
+  },
+  "accept at 0.7": {
+   "one_version": {
+    "repository": {
+     "rollouts": 9.426627896550343,
+     "rollouts_in_band": 10.950895715776745,
+     "accepted": 0.1477777276560764,
+     "wrong_accept": 0.24803516005717846,
+     "far_accept": 0.13946327975407918,
+     "wrong_edit": 0.10874270091073467,
+     "wrong_way": 2.8163059620203865e-07,
+     "rollouts_per_good": 84.8300739303805,
+     "learnability": 0.20894937836232008
+    },
+    "KodCode": {
+     "rollouts": 9.919844056956101,
+     "rollouts_in_band": 10.958783849697708,
+     "accepted": 0.19560947425153868,
+     "wrong_accept": 0.25130184178557163,
+     "far_accept": 0.14215104182790494,
+     "wrong_edit": 0.10904986248508755,
+     "wrong_way": 3.749304271862367e-07,
+     "rollouts_per_good": 67.7342294163316,
+     "learnability": 0.20853625214029614
+    },
+    "flat": {
+     "rollouts": 11.902982057819543,
+     "rollouts_in_band": 10.784587217610405,
+     "accepted": 0.551754589949372,
+     "wrong_accept": 0.18650090156890176,
+     "far_accept": 0.09149294530800704,
+     "wrong_edit": 0.10229627704193112,
+     "wrong_way": 9.129824789256414e-07,
+     "rollouts_per_good": 26.518731633633923,
+     "learnability": 0.21644288948987617
+    }
+   },
+   "loop_good": {
+    "delivered": 0.997375,
+    "in_band": 0.761699461085349,
+    "far": 0.13237247775410452,
+    "rollouts": 28.2681,
+    "edits": 1.49715,
+    "cost_per_good": 52.975253389495855,
+    "rollouts_per_good": 37.20955640384362,
+    "learnability": 0.21167129830381345,
+    "in_band_first": 0.7478824115595416,
+    "in_band_later": 0.7641553994213851,
+    "in_band_last": 0.8581818181818182,
+    "cost_per_good_32": 100.27234434645254
+   },
+   "loop_typical": {
+    "delivered": 0.989175,
+    "in_band": 0.7624030126115197,
+    "far": 0.13010842368640535,
+    "rollouts": 31.9829,
+    "edits": 1.895175,
+    "cost_per_good": 62.51316051183451,
+    "rollouts_per_good": 42.409202413313004,
+    "learnability": 0.21054103539586583,
+    "in_band_first": 0.7478824115595416,
+    "in_band_later": 0.7650092410421511,
+    "in_band_last": 0.8399570354457573,
+    "cost_per_good_32": 122.82503480739906
+   },
+   "loop_poor": {
+    "delivered": 0.855925,
+    "in_band": 0.7203318047726144,
+    "far": 0.16558109647457428,
+    "rollouts": 38.2001,
+    "edits": 2.614975,
+    "cost_per_good": 95.88824912821345,
+    "rollouts_per_good": 61.95782985970319,
+    "learnability": 0.20506755758197928,
+    "in_band_first": 0.7478824115595416,
+    "in_band_later": 0.7144527927417068,
+    "in_band_last": 0.7409408773045136,
+    "cost_per_good_32": 197.67950693374425
+   }
+  },
+  "accept at 0.9": {
+   "one_version": {
+    "repository": {
+     "rollouts": 12.409242485307244,
+     "rollouts_in_band": 25.104200039678737,
+     "accepted": 0.1119868509928314,
+     "wrong_accept": 0.09714228509292631,
+     "far_accept": 0.03451688564539187,
+     "wrong_edit": 0.189070822050393,
+     "wrong_way": 2.8178454408624674e-07,
+     "rollouts_per_good": 122.73231468530817,
+     "learnability": 0.22555654879884376
+    },
+    "KodCode": {
+     "rollouts": 13.879453026519407,
+     "rollouts_in_band": 25.130537957328407,
+     "accepted": 0.14772282447101856,
+     "wrong_accept": 0.09830452969629101,
+     "far_accept": 0.035141807278582765,
+     "wrong_edit": 0.18966566789379288,
+     "wrong_way": 3.751351333220525e-07,
+     "rollouts_per_good": 104.19931420064924,
+     "learnability": 0.22541932129417694
+    },
+    "flat": {
+     "rollouts": 22.335118510633798,
+     "rollouts_in_band": 24.547426407376033,
+     "accepted": 0.44509009240943864,
+     "wrong_accept": 0.07500335054223306,
+     "far_accept": 0.02326109227386363,
+     "wrong_edit": 0.1765863116288428,
+     "wrong_way": 9.134941429997311e-07,
+     "rollouts_per_good": 54.2500539548139,
+     "learnability": 0.22821473855238184
+    }
+   },
+   "loop_good": {
+    "delivered": 0.992825,
+    "in_band": 0.9221413642887719,
+    "far": 0.02669151159569914,
+    "rollouts": 54.5044,
+    "edits": 1.777275,
+    "cost_per_good": 75.06359738947599,
+    "rollouts_per_good": 59.53349171240545,
+    "learnability": 0.22883634609266879,
+    "in_band_first": 0.9032688458972649,
+    "in_band_later": 0.9245513402998637,
+    "in_band_last": 0.9605263157894737,
+    "cost_per_good_32": 121.65391442068757
+   },
+   "loop_typical": {
+    "delivered": 0.9654,
+    "in_band": 0.9153459705821421,
+    "far": 0.029055313859540088,
+    "rollouts": 60.6055,
+    "edits": 2.2623,
+    "cost_per_good": 89.0643053158684,
+    "rollouts_per_good": 68.583472430475,
+    "learnability": 0.2269920016571874,
+    "in_band_first": 0.9032688458972649,
+    "in_band_later": 0.9169377766054104,
+    "in_band_last": 0.9419795221843004,
+    "cost_per_good_32": 150.50680397204852
+   },
+   "loop_poor": {
+    "delivered": 0.771025,
+    "in_band": 0.8948153432119581,
+    "far": 0.03871469796699199,
+    "rollouts": 64.919,
+    "edits": 3.033275,
+    "cost_per_good": 129.26796390912057,
+    "rollouts_per_good": 94.09573504366416,
+    "learnability": 0.22479370970183007,
+    "in_band_first": 0.9032688458972649,
+    "in_band_later": 0.8933723048891589,
+    "in_band_last": 0.9024261603375527,
+    "cost_per_good_32": 234.78465050548974
+   }
+  },
+  "reach_cap_all": 0.005309559406455781,
+  "reach_cap_in_band": 0.019683526612152034,
+  "bootstrap": {
+   "lo": [
+    10.552641340162179,
+    0.18037023404623773,
+    0.13461968561787035
+   ],
+   "hi": [
+    10.715643203833466,
+    0.18336322608742797,
+    0.13514533968392875
+   ]
+  },
+  "npmle": {
+   "rollouts": 10.598729275926482,
+   "rollouts_in_band": 17.49263033590418,
+   "accepted": 0.13033088229926176,
+   "wrong_accept": 0.15220242446038246,
+   "far_accept": 0.04635635372774715,
+   "wrong_edit": 0.1696380646077747,
+   "wrong_way": 3.0482589691625634e-07,
+   "rollouts_per_good": 95.92113158339383,
+   "learnability": 0.2157339306002515
+  }
+ },
+ "replay repository, \u2265 16 rollouts, max 12 (0.15, 0.35)": {
+  "pred_accept": 0.04627147911359932,
+  "real_accept": 0.042289348171701116
+ },
+ "replay repository, \u2265 16 rollouts, max 12 (0.25, 0.75)": {
+  "pred_accept": 0.14443567515790617,
+  "real_accept": 0.1379173290937997
+ },
+ "replay KodCode, max 4 (0.25, 0.75)": {
+  "pred_accept": 0.2449241910296831,
+  "real_accept": 0.2577333333333333
+ }
+}
