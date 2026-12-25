@@ -1,0 +1,385 @@
+"""The tuning loop: measure, label failures, make one edit, check it, measure again.
+
+Everything is kept in the run folder and nothing is done twice, so a run that stopped (a crash, or
+an author that has not answered yet) continues when it is started again:
+
+    run/v0/task/            the task as given
+    run/v1/plan.json        parent version, edit type and size
+    run/v1/ask-edit-0/      the request to the author, the variants it wrote (task-1/, task-2/, ...),
+                            the checks on each, and its answer
+    run/v1/screen/          a few rollouts of each variant, which decide the one that becomes v1
+    run/v1/task/            that variant
+    run/v1/jobs/            Harbor jobs with all trajectories
+    run/v1/ask-label-0/     the labelling request and its answer
+    run/report.json, report.md
+"""
+from __future__ import annotations
+
+import json
+import shutil
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+from ..budget import decide
+from . import label as L
+from . import policy as P
+from . import task as T
+from .author import BadAnswer
+
+
+@dataclass
+class Config:
+    lo: float = 0.25
+    hi: float = 0.75
+    target: float | None = None     # where edits aim; the middle of the band if not set
+    batch: int = 8                  # rollouts between two looks at the stopping rule; 4 costs a little less, waits more
+    max_n: int = 32                 # most rollouts to judge one version
+    confirm_n: int = 32             # fresh rollouts before a version is accepted
+    max_versions: int = 6
+    variants: int = 3               # versions of different strength the author writes per round (1 to 4)
+    screen_n: int = 4               # rollouts to choose between them; not counted afterwards
+    label_limit: int = 8            # failures the author reads per version
+    tries: int = 3                  # how often the author may correct an unusable answer
+
+    @property
+    def aim(self) -> float:
+        return self.target if self.target is not None else (self.lo + self.hi) / 2
+
+
+class Stuck(Exception):
+    """The loop cannot go on without a person."""
+
+
+NEEDS_NEW_TESTS = ("harder_cases", "add_requirement")
+
+EDIT_REQUEST = """# Edit this RL coding task
+
+The task is in {folders} (Harbor format). The model `{solver}` passes it in {k} of {n} attempts ({p:.0%}).
+We want a pass rate near {aim:.0%}; anything from {lo:.0%} to {hi:.0%} is accepted.
+
+## The edit: `{edit}`
+
+{what}
+
+{amount}{defect}
+You may change only: {allowed}. Edit the files in place.
+
+## Rules
+
+- Make only this type of edit. The loop measures what each type does.
+- The tests may only check what `instruction.md` states or clearly implies. Never make the task harder by
+  being vague or by testing something unstated.
+- Never put the solution, or code that is most of it, in `instruction.md`.
+- `solution/` must pass the tests, and doing nothing must fail them.{extra}
+
+## Evidence
+
+- `evidence/summary.md`: failures per test. `evidence/<attempt>.md`: failed attempts of this version.
+- `history.md`: every version so far, its edit and its pass rate.{bracket}
+
+When the edit is done, write `answer.json`:
+
+```json
+{{"variants": [{{"summary": "<one sentence: what you changed>", "predicted_pass_rate": <number from 0 to 1>}}{more}]}}
+```
+"""
+
+
+class Loop:
+    def __init__(self, task: Path, run: Path, runner, author, cfg: Config, log: Path | None = None, say=print):
+        self.run_dir, self.runner, self.author, self.cfg, self.say = run, runner, author, cfg, say
+        self.log = log or run / "effects.jsonl"
+        self.versions: list[dict] = []
+        self.fresh = 0
+        if not (run / "v0" / "task").exists():
+            if T.missing(task):
+                raise Stuck(f"{task} is not a complete Harbor task; missing: {', '.join(T.missing(task))}")
+            T.copy(task, run / "v0" / "task")
+
+    # ---- small helpers ----------------------------------------------------------------------
+
+    def dir(self, i: int) -> Path:
+        return self.run_dir / f"v{i}"
+
+    def _ask(self, prepare, check):
+        """Ask the author; send unusable answers back with the reason, at most cfg.tries times."""
+        problem = ""
+        for t in range(self.cfg.tries):
+            folder = prepare(t, problem)
+            try:
+                answer = self.author.ask(folder)
+                check(answer, folder)
+                return answer, folder
+            except BadAnswer as e:
+                problem = str(e)
+                self.say(f"  author's answer refused: {problem}")
+        raise Stuck(f"no usable answer from the author after {self.cfg.tries} tries; last problem: {problem}")
+
+    @staticmethod
+    def _retry_note(folder: Path, problem: str) -> None:
+        f = folder / "REQUEST.md"
+        if problem and "## Your last answer was refused" not in f.read_text():
+            f.write_text(f.read_text() + f"\n## Your last answer was refused\n\n{problem}\n\n"
+                         "Task folders, if any, hold your last attempt. Correct it.\n")
+
+    # ---- measuring --------------------------------------------------------------------------
+
+    def _count(self, attempts: list[dict]) -> tuple[int, int]:
+        valid = [a["passed"] for a in attempts if a["passed"] is not None]
+        return sum(valid), len(valid)
+
+    def measure(self, i: int) -> dict:
+        c, d = self.cfg, self.dir(i)
+        rule = lambda a: decide(*self._count(a), c.lo, c.hi, max_n=c.max_n)  # noqa: E731
+        # After a tests-only edit the old answers still count as answers to this task. Grade them first,
+        # and buy new rollouts only if the task could be in range.
+        plan = json.loads((d / "plan.json").read_text()) if i else None
+        if plan and self.versions[plan["parent"]]["by"] == "rollouts" and \
+                T.only_grading_changed(self.dir(plan["parent"]) / "task", d / "task"):
+            old = [j for j in sorted((self.dir(plan["parent"]) / "jobs").glob("m*")) if j.is_dir()]
+            attempts = [a for j in old for a in self.runner.regrade(d / "task", j, d / "jobs" / f"regrade-{j.name}")]
+            if rule(attempts) in ("below", "above"):
+                return self._measured(attempts, rule(attempts), "regrade")
+        attempts, b, empty = [], 0, 0
+        while (verdict := rule(attempts)) == "more":
+            got = self.runner.rollouts(d / "task", c.batch, d / "jobs" / f"m{b:02d}")
+            attempts += got
+            self.fresh += len(got)
+            b, empty = b + 1, 0 if self._count(got)[1] else empty + 1
+            if empty == 2:
+                raise Stuck(f"v{i}: two batches in a row gave no valid result. First error: {got[0]['error']}")
+        return self._measured(attempts, verdict, "rollouts")
+
+    def _measured(self, attempts, verdict, by) -> dict:
+        k, n = self._count(attempts)
+        return {"passes": k, "n": n, "near": round(L.near(attempts), 3), "broken": len(attempts) - n,
+                "verdict": verdict, "by": by, "attempts": attempts}
+
+    def confirm(self, i: int) -> dict:
+        """The rollouts that stopped the loop look better than the task is, so acceptance uses new ones."""
+        got = self.runner.rollouts(self.dir(i) / "task", self.cfg.confirm_n, self.dir(i) / "jobs" / "confirm")
+        self.fresh += len(got)
+        k, n = self._count(got)
+        ok = n >= self.cfg.confirm_n / 2 and self.cfg.lo <= k / n <= self.cfg.hi
+        return {"passes": k, "n": n, "ok": ok, "attempts": got}
+
+    # ---- labelling --------------------------------------------------------------------------
+
+    def label(self, i: int, attempts: list[dict]) -> dict:
+        names = [a["trial"] for a in L.pick_failures(attempts, self.cfg.label_limit)]
+        if not names:
+            return {"labels": {}, "defect": ""}
+
+        def prepare(t, problem):
+            f = self.dir(i) / f"ask-label-{t}"
+            L.request(f, self.dir(i) / "task", self.runner.solver, attempts, self.cfg.label_limit)
+            self._retry_note(f, problem)
+            return f
+        return self._ask(prepare, lambda a, f: L.check(a, f, names))[0]
+
+    # ---- editing ----------------------------------------------------------------------------
+
+    def plan(self, i: int) -> dict:
+        f = self.dir(i) / "plan.json"
+        if not f.exists():
+            v = P.parent(self.versions, self.cfg.aim)
+            used = [w["edit"] for w in self.versions if w["parent"] == v["i"]]
+            log = P.read_log(self.log, self.runner.solver)
+            own, others = ([r for r in log if (r["run"] == self.run_dir.name) == mine] for mine in (True, False))
+            f.parent.mkdir(parents=True)
+            f.write_text(json.dumps({"parent": v["i"], **P.choose(v, self.cfg.aim, others, own, used)}, indent=1))
+        return json.loads(f.read_text())
+
+    def edit(self, i: int, plan: dict) -> dict:
+        """Get the variants written and checked, screen them, and make the most promising one version i."""
+        v, c, kind = self.versions[plan["parent"]], self.cfg, plan["edit"]
+        src, e, repair = self.dir(v["i"]) / "task", P.EDITS[kind], kind in P.REPAIRS.values()
+        vs = P.variants(v, plan, c.variants)
+        easy, hard = P.bracket([w for w in self.versions if not P.defect(w["labels"])], c.aim)
+
+        def prepare(t, problem):
+            f = self.dir(i) / f"ask-edit-{t}"
+            if not f.exists():
+                L.write_evidence(f, v["attempts"], L.pick_failures(v["attempts"], c.label_limit))
+                (f / "history.md").write_text(self.table())
+                between = ""
+                if easy and hard and not repair:
+                    (f / "bracket.md").write_text(
+                        f"v{easy['i']} is too easy ({easy['passes']}/{easy['n']}) and v{hard['i']} is too hard "
+                        f"({hard['passes']}/{hard['n']}).\nDifference, from the easy one to the hard one:\n\n```diff\n"
+                        + T.diff(self.dir(easy["i"]) / "task", self.dir(hard["i"]) / "task") + "\n```\n")
+                    between = ("\n- `bracket.md`: one version that is too easy and one that is too hard. "
+                               "Your edits should land between them.")
+                amount = "" if repair else (
+                    ("Write one version of the edit" if len(vs) == 1 else
+                     f"Write {len(vs)} versions of the edit that differ in strength, one per folder. Each starts from the "
+                     "same task") + ":\n\n" + "\n".join(f"- `task-{j + 1}/`: aim for about {x['target']:.0%} of attempts "
+                                                       "passing" for j, x in enumerate(vs))
+                    + "\n\n`history.md` shows what earlier edits were predicted to do and what they did. If they fell "
+                      "short or\nwent too far, size these accordingly.\n")
+                (f / "REQUEST.md").write_text(EDIT_REQUEST.format(
+                    solver=self.runner.solver, k=v["passes"], n=v["n"], p=v["passes"] / max(v["n"], 1), aim=c.aim,
+                    folders=", ".join(f"`task-{j + 1}/`" for j in range(len(vs))), more=", ..." if len(vs) > 1 else "",
+                    lo=c.lo, hi=c.hi, edit=kind, what=e.what, amount=amount,
+                    defect=f"Defect: {v['defect']}\n" if repair else "",
+                    allowed=", ".join(f"`{x}`" for x in e.may_change), bracket=between,
+                    extra="\n- The old reference solution must fail the new tests; otherwise the change is not tested."
+                          if kind in NEEDS_NEW_TESTS else ""))
+                for j in range(len(vs)):
+                    T.copy(src if not problem else self.dir(i) / f"ask-edit-{t - 1}" / f"task-{j + 1}", f / f"task-{j + 1}")
+            self._retry_note(f, problem)
+            return f
+
+        def check(answer, folder):
+            said = answer.get("variants")
+            if not isinstance(said, list) or len(said) != len(vs) or \
+                    not all(isinstance(x, dict) and str(x.get("summary", "")).strip() for x in said):
+                raise BadAnswer(f"answer.json needs `variants`: a list of {len(vs)}, each with a `summary`")
+            with ThreadPoolExecutor(len(vs)) as ex:
+                bad = {j: x for j, x in enumerate(ex.map(lambda j: self._problem(folder, j, src, kind), range(len(vs)))) if x}
+            # On the last try, go on with the variants that are fine.
+            if bad and (len(bad) == len(vs) or folder.name != f"ask-edit-{c.tries - 1}"):
+                raise BadAnswer("\n\n".join(f"task-{j + 1}: {x}" for j, x in bad.items()))
+            answer["usable"] = [j for j in range(len(vs)) if j not in bad]
+
+        answer, folder = self._ask(prepare, check)
+        usable, screens, best = answer["usable"], {}, answer["usable"][0]
+        if len(usable) > 1:
+            with ThreadPoolExecutor(len(usable)) as ex:
+                got = list(ex.map(lambda j: self.runner.rollouts(folder / f"task-{j + 1}", c.screen_n,
+                                                                 self.dir(i) / "screen" / f"{j + 1}"), usable))
+            for j, attempts in zip(usable, got):
+                k, n = self._count(attempts)
+                self.fresh += len(attempts)
+                screens[j] = {"passes": k, "n": n, "near": round(L.near(attempts), 3)}
+            best = usable[P.pick(v, plan, [vs[j] for j in usable], [screens[j] for j in usable], c.aim)]
+            self.say(f"v{i}: screened " + ", ".join(f"{s['passes']}/{s['n']}" for s in screens.values())
+                     + f"; going on with variant {best + 1}")
+        if not (self.dir(i) / "task").exists():
+            T.copy(folder / f"task-{best + 1}", self.dir(i) / "task")
+        rows = [{**vs[j], "summary": answer["variants"][j]["summary"], "screen": screens.get(j), "chosen": j == best,
+                 "predicted": answer["variants"][j].get("predicted_pass_rate")} for j in usable]
+        return {"variants": rows, **next(r for r in rows if r["chosen"])}
+
+    def _problem(self, folder: Path, j: int, old: Path, kind: str) -> str | None:
+        """What is wrong with variant j, or None. Cheap checks first, then real runs: the reference solution
+        twice, an empty attempt once and, where the edit adds behaviour, the old reference."""
+        new, allowed = folder / f"task-{j + 1}", P.EDITS[kind].may_change
+        diff = T.changed(old, new)
+        outside = [x for x in diff if not x.startswith(allowed)]
+        if not diff:
+            return "no file was changed"
+        if outside:
+            return f"a `{kind}` edit may not change {', '.join(outside)}"
+        if T.missing(new):
+            return f"these files are gone: {', '.join(T.missing(new))}"
+        try:
+            T.sync_expected_tests(new)
+        except SyntaxError as x:
+            return f"tests/test_solution.py does not parse: {x}"
+        out, jobs = folder / f"checks-{j + 1}.json", folder / f"checks-{j + 1}"
+        if not out.exists():
+            runs = {"reference": (new, "oracle", 2), "nothing": (new, "nop", 1)}
+            if kind in NEEDS_NEW_TESTS:
+                mixed = folder / f"old-reference-{j + 1}"
+                shutil.rmtree(mixed, ignore_errors=True)
+                T.copy(new, mixed)
+                shutil.rmtree(mixed / "solution")
+                T.copy(old / "solution", mixed / "solution")
+                runs["old reference"] = (mixed, "oracle", 1)
+            with ThreadPoolExecutor(3) as ex:
+                res = dict(zip(runs, ex.map(lambda kv: self.runner.builtin(*kv[1], jobs / kv[0].replace(" ", "-")),
+                                            runs.items())))
+            out.write_text(json.dumps({k: [{x: a[x] for x in ("passed", "error", "test_messages")} for a in r]
+                                       for k, r in res.items()}, indent=1))
+        res = json.loads(out.read_text())
+        broken = [f"{k}: {a['error']}" for k, r in res.items() for a in r if a["passed"] is None]
+        if broken or not all(res.values()):
+            return "the task did not run: " + "; ".join(broken)
+        if not all(a["passed"] for a in res["reference"]):
+            return "the reference solution fails the tests:\n" + "\n".join(
+                m for a in res["reference"] for m in a["test_messages"].values())[:2000]
+        if any(a["passed"] for a in res["nothing"]):
+            return "the tests pass when nothing is done"
+        if any(a["passed"] for a in res.get("old reference", [])):
+            return "the old reference solution still passes, so the new behaviour is not tested"
+        return None
+
+    # ---- the loop ---------------------------------------------------------------------------
+
+    def run(self) -> dict:
+        self.versions, self.fresh, status, final = [], 0, "gave up: version limit reached", None
+        for i in range(self.cfg.max_versions):
+            plan, answer = {"parent": None, "edit": None}, {}
+            if i:
+                plan = self.plan(i)
+                self.say(f"v{i}: {plan['edit']} on v{plan['parent']}")
+                answer = self.edit(i, plan)
+            v = {"i": i, "parent": plan["parent"], "edit": plan["edit"], "size": answer.get("size"),
+                 "expected": answer.get("expected"), "summary": answer.get("summary", ""),
+                 "predicted": answer.get("predicted"), "variants": answer.get("variants", [])}
+            v.update(self.measure(i))
+            self.say(f"v{i}: {v['passes']}/{v['n']} passed ({v['verdict']}, by {v['by']})")
+            if i:
+                self._log(v, plan)
+            v.update(self.label(i, v["attempts"]))
+            self.versions.append(v)
+            if v["verdict"] == "in" and not P.defect(v["labels"]):
+                conf = self.confirm(i)
+                v["confirm"] = {k: conf[k] for k in ("passes", "n", "ok")}
+                self.say(f"v{i}: {conf['passes']}/{conf['n']} passed in fresh rollouts")
+                if conf["ok"]:
+                    status, final = "accepted", i
+                    break
+                v["attempts"] += conf["attempts"]
+                v["passes"], v["n"] = v["passes"] + conf["passes"], v["n"] + conf["n"]
+                v["near"] = round(L.near(v["attempts"]), 3)
+            self._report("running", None)
+        return self._report(status, final)
+
+    def _log(self, v: dict, plan: dict) -> None:
+        """One line per variant, written once. The chosen one is logged with its full measurement, and the others
+        with their screening rollouts. Rates before and after are for the same solver."""
+        before = self.versions[plan["parent"]]
+        key = {"run": self.run_dir.name, "version": v["i"]}
+        rows = [json.loads(x) for x in self.log.read_text().splitlines()] if self.log.exists() else []
+        if any({k: r.get(k) for k in key} == key for r in rows):
+            return
+        self.log.parent.mkdir(parents=True, exist_ok=True)
+        with self.log.open("a") as f:
+            for x in v["variants"]:
+                after = v if x["chosen"] else x["screen"]
+                if not after["n"]:
+                    continue
+                row = {**key, "solver": self.runner.solver, "author": getattr(self.author, "name", "?"),
+                       "edit": v["edit"], "size": x["size"], "expected": x["expected"], "need": plan["need"],
+                       "gain": plan["gain"], "before": [before["passes"], before["n"]],
+                       "after": [after["passes"], after["n"]], "near": [before["near"], after["near"]],
+                       "measured_by": v["by"] if x["chosen"] else "screen", **P.effect(before, after),
+                       "predicted_pass_rate": x["predicted"], "summary": x["summary"]}
+                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+    def table(self) -> str:
+        out = ["| Version | From | Edit | Predicted | Passed | Tests passed by failed attempts | Failure labels | Change |",
+               "|---|---|---|---|---|---|---|---|"]
+        for v in self.versions:
+            names = [x["label"] for x in v["labels"].values()]
+            labels = ", ".join(f"{names.count(k)} {k}" for k in L.LABELS if k in names)
+            tried = "" if len(v["variants"]) < 2 else " (screened " + ", ".join(
+                f"{x['screen']['passes']}/{x['screen']['n']}{'*' if x['chosen'] else ''}" for x in v["variants"]) + ")"
+            conf = f"; confirm {v['confirm']['passes']}/{v['confirm']['n']}" if "confirm" in v else ""
+            out.append(f"| v{v['i']} | {'' if v['parent'] is None else 'v%d' % v['parent']} | {v['edit'] or 'as given'} | "
+                       f"{'' if v['predicted'] is None else v['predicted']} | {v['passes']}/{v['n']}{conf} | "
+                       f"{'%.0f%%' % (100 * v['near']) if v['passes'] < v['n'] else ''} | {labels} | {v['summary']}{tried} |")
+        return "\n".join(out) + "\n"
+
+    def _report(self, status: str, final: int | None) -> dict:
+        r = {"status": status, "final": final, "solver": self.runner.solver, "config": asdict(self.cfg),
+             "fresh_rollouts": self.fresh,
+             "versions": [{k: x for k, x in v.items() if k != "attempts"} for v in self.versions]}
+        (self.run_dir / "report.json").write_text(json.dumps(r, indent=1, ensure_ascii=False))
+        (self.run_dir / "report.md").write_text(
+            f"# {self.run_dir.name}: {status}\n\nSolver: `{r['solver']}`. Band {self.cfg.lo} to {self.cfg.hi}. "
+            f"Fresh rollouts: {self.fresh}.\n\n{self.table()}")
+        return r
