@@ -1,0 +1,102 @@
+[
+ {
+  "id": "Algorithm_729_I",
+  "student_band": "zero",
+  "student_pass_rate": 0.0
+ },
+ {
+  "id": "Filter_1291_I",
+  "student_band": "zero",
+  "student_pass_rate": 0.0
+ },
+ {
+  "id": "Filter_4327_I",
+  "student_band": "zero",
+  "student_pass_rate": 0.0
+ },
+ {
+  "id": "Leetcode_32391_I",
+  "student_band": "zero",
+  "student_pass_rate": 0.0
+ },
+ {
+  "id": "Apps_3311_I",
+  "student_band": "low",
+  "student_pass_rate": 0.125
+ },
+ {
+  "id": "Filter_35279_I",
+  "student_band": "low",
+  "student_pass_rate": 0.125
+ },
+ {
+  "id": "Leetcode_461_I",
+  "student_band": "low",
+  "student_pass_rate": 0.125
+ },
+ {
+  "id": "Leetcode_29631_I",
+  "student_band": "low",
+  "student_pass_rate": 0.25
+ },
+ {
+  "id": "Algorithm_23927_I",
+  "student_band": "middle",
+  "student_pass_rate": 0.375
+ },
+ {
+  "id": "Apps_18073_I",
+  "student_band": "middle",
+  "student_pass_rate": 0.375
+ },
+ {
+  "id": "Algorithm_28753_I",
+  "student_band": "middle",
+  "student_pass_rate": 0.5
+ },
+ {
+  "id": "Prefill_7750_I",
+  "student_band": "middle",
+  "student_pass_rate": 0.625
+ },
+ {
+  "id": "Evol_6887_I",
+  "student_band": "high",
+  "student_pass_rate": 0.875
+ },
+ {
+  "id": "Filter_40245_I",
+  "student_band": "high",
+  "student_pass_rate": 0.875
+ },
+ {
+  "id": "Prefill_41456_I",
+  "student_band": "high",
+  "student_pass_rate": 0.875
+ },
+ {
+  "id": "Taco_51122_I",
+  "student_band": "high",
+  "student_pass_rate": 0.875
+ },
+ {
+  "id": "Algorithm_36501_I",
+  "student_band": "one",
+  "student_pass_rate": 1.0
+ },
+ {
+  "id": "Algorithm_5509_I",
+  "student_band": "one",
+  "student_pass_rate": 1.0
+ },
+ {
+  "id": "Filter_52428_I",
+  "student_band": "one",
+  "student_pass_rate": 1.0
+ },
+ {
+  "id": "Filter_52716_I",
+  "student_band": "one",
+  "student_pass_rate": 1.0
+ }
+]
