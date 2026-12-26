@@ -12,7 +12,7 @@ pass rate, and edit each task until it is in the learnable range.
 | `dv/harbor_results.py` | Reads a finished Harbor job: pass rate, failed tests, trajectory summary |
 | `dv/harbor_agent.py` | Harbor agent for small models: one question, one answer, no tools |
 | `tasksets/kodcode20.json` | 20 question ids, four from each band of a 0.5B student's pass rate (8 samples each, from datavalue) |
-| `results/pass_rates/` | First measured pass rates: Qwen2.5-Coder-0.5B-Instruct |
+| `results/pass_rates/` | First measured pass rates: the original and the warmed-up 0.5B student |
 
 You need Docker, Python 3.11 or newer, and Harbor (`uv tool install harbor`; checked with 0.31.0).
 
