@@ -288,9 +288,14 @@ class Loop:
                 shutil.rmtree(mixed / "solution")
                 T.copy(old / "solution", mixed / "solution")
                 runs["old reference"] = (mixed, "oracle", 1)
+
+            def one(kv):
+                got = self.runner.builtin(*kv[1], jobs / kv[0].replace(" ", "-"))
+                if any(a["passed"] is None for a in got):       # most often Docker trouble, not the author's doing
+                    got = self.runner.builtin(*kv[1], jobs / (kv[0].replace(" ", "-") + "-again"))
+                return got
             with ThreadPoolExecutor(3) as ex:
-                res = dict(zip(runs, ex.map(lambda kv: self.runner.builtin(*kv[1], jobs / kv[0].replace(" ", "-")),
-                                            runs.items())))
+                res = dict(zip(runs, ex.map(one, runs.items())))
             out.write_text(json.dumps({k: [{x: a[x] for x in ("passed", "error", "test_messages")} for a in r]
                                        for k, r in res.items()}, indent=1))
         res = json.loads(out.read_text())

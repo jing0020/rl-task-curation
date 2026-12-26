@@ -4,6 +4,7 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
+import threading
 from pathlib import Path
 
 from ..harbor_results import read_job
@@ -18,6 +19,8 @@ class Harbor:
                  env: str = "docker"):
         self.agent, self.model, self.agent_args = agent, model, list(agent_args)
         self.concurrency, self.env = concurrency, env
+        # Every trial makes Docker networks, and Docker's default address pool holds about 30.
+        self.jobs = threading.Semaphore(3)
 
     @property
     def solver(self) -> str:
@@ -31,9 +34,10 @@ class Harbor:
             shutil.rmtree(job, ignore_errors=True)        # what an interrupted run left behind
             job.parent.mkdir(parents=True, exist_ok=True)
             env = dict(os.environ, PYTHONPATH=str(ROOT), HARBOR_TELEMETRY="off")
-            r = subprocess.run(["harbor", *args, "-o", str(job.parent), "--job-name", job.name, "-e", self.env,
-                                "-n", str(self.concurrency), "-y"],
-                               capture_output=True, text=True, env=env)
+            with self.jobs:
+                r = subprocess.run(["harbor", *args, "-o", str(job.parent), "--job-name", job.name, "-e", self.env,
+                                    "-n", str(self.concurrency), "-y"],
+                                   capture_output=True, text=True, env=env)
             if r.returncode or not (job / "result.json").exists():
                 raise RuntimeError(f"harbor {' '.join(args)} failed:\n{(r.stdout + r.stderr)[-3000:]}")
             done.touch()

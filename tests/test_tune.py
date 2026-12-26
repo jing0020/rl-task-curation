@@ -245,3 +245,8 @@ def test_authors_only_exchange_files(tmp_path):
     (tmp_path / "answer.json").write_text("nope")
     with pytest.raises(BadAnswer):
         ManualAuthor().ask(tmp_path)
+
+
+def test_no_passes_before_and_after_is_not_logged_as_progress():
+    assert P.effect(v(0, 8), v(0, 4))["shift"] == 0
+    assert P.effect(v(0, 8), v(2, 4))["shift"] > 0

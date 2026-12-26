@@ -11,7 +11,7 @@ import math
 from dataclasses import dataclass
 from pathlib import Path
 
-from .label import DEFECTS
+from .label import DEFECTS, NOT_THE_TASK
 
 
 @dataclass(frozen=True)
@@ -73,8 +73,12 @@ def level_var(v: dict) -> float:
 
 
 def effect(before: dict, after: dict) -> dict:
-    """What an edit did, with the standard error that comes from counting passes."""
-    return {"shift": round(level(after) - level(before), 3),
+    """What an edit did, with the standard error that comes from counting passes.
+
+    Never passing before and after (or always) shows no movement; the pseudo-attempt alone would suggest some.
+    """
+    flat = before["passes"] == after["passes"] == 0 or all(v["passes"] == v["n"] for v in (before, after))
+    return {"shift": 0.0 if flat else round(level(after) - level(before), 3),
             "se": round((level_var(before) + level_var(after)) ** 0.5, 3)}
 
 
@@ -114,7 +118,7 @@ def gain(own: list[dict]) -> float:
 
 def defect(labels: dict) -> str | None:
     """The label to repair, or None if the failures mostly say something fair about the solver."""
-    found = [x["label"] for x in labels.values() if x["label"] != "harness"]
+    found = [x["label"] for x in labels.values() if x["label"] not in NOT_THE_TASK]
     bad = {d: found.count(d) for d in DEFECTS}
     if not found or sum(bad.values()) / len(found) < DEFECT_SHARE:
         return None

@@ -8,7 +8,7 @@
 1. **Measure.** Roll the solver out in batches of 8 until the rule in `dv/budget.py` says below, in or above the band.
    Trials that broke for infrastructure reasons do not count.
 2. **Label.** The author reads up to 8 failed attempts, picked to cover different sets of failing tests. It labels
-   each `unclear_task`, `faulty_tests`, `real_difficulty` or `harness`, with a quote. The loop refuses an answer
+   each `unclear_task`, `faulty_tests`, `real_difficulty`, `broken_file` or `harness`, with a quote. The loop refuses an answer
    whose quote is not in the task or the attempt.
 3. **Choose the edit** (`dv/tune/policy.py`). If at least a third of the labels are defects, repair the task,
    whatever its pass rate. Otherwise tune its difficulty.

@@ -15,10 +15,13 @@ LABELS = {
     "faulty_tests": "The tests (or the reference solution) are wrong: they contradict the instruction, or demand "
                     "something it never mentions and a careful engineer could not infer.",
     "real_difficulty": "The instruction and tests are fair, and the attempt is simply wrong.",
+    "broken_file": "The solution file does not load, for a reason that has nothing to do with the problem asked: its own "
+                   "example checks fail, an import is missing, or it holds tests instead of the function.",
     "harness": "The attempt was lost to something outside the task, such as a cut-off answer, a missing file or a "
                "wrong output format.",
 }
 DEFECTS = ("unclear_task", "faulty_tests")
+NOT_THE_TASK = ("broken_file", "harness")        # these say nothing about the task
 
 REQUEST = """# Label why these attempts failed
 
@@ -38,7 +41,7 @@ How to decide:
    attempt fails it.
 3. A test that every attempt fails in the same way is a reason to look for a defect. It is not proof of one.
 4. An attempt that fails several tests gets the label of the failure that would remain if the others were fixed;
-   use `real_difficulty` if any fair test fails.
+   use `real_difficulty` if any fair test fails. If the file did not load, no test ran: judge the code in it.
 
 Write `answer.json`:
 
