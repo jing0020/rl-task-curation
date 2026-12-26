@@ -41,3 +41,24 @@ are skipped. The time and memory limits are guesses, marked `GUESS` in the code.
 **Licence.** KodCode is CC-BY-NC-4.0. Converted tasks hold its text, hidden tests
 and solutions, so they are generated locally (git ignores everything in `runs/`) and not
 committed; only question ids are.
+
+## Tuning a task into the band
+
+`python -m dv.tune run` measures a task, has a coding agent label why attempts fail and edit the task, checks the edit
+and measures again, until the pass rate is in the band (default 0.25 to 0.75). How it decides, what it learns, and first
+results: [`docs/tuning_loop.md`](docs/tuning_loop.md).
+
+```bash
+python -m dv.tune run runs/tasks/<task> runs/tune/<name> --agent claude-code --model <model> \
+    --author codex --log runs/tune/effects.jsonl
+python -m dv.tune effects runs/tune/effects.jsonl          # what each edit type did, per solver
+python -m dv.tune export runs/tune/* > accepted.jsonl      # accepted tasks as datavalue task dicts
+```
+
+- `--agent`, `--model`, `--ak`: who attempts the task, as for `harbor run`. For a small model behind an OpenAI-compatible
+  server use `dv.harbor_agent:SingleAnswerAgent` (pull request 4) with `--ak api_base=http://127.0.0.1:8000/v1`.
+- `--author`: `manual`, `claude`, `codex`, `gemini`, or any shell command containing `{prompt}`. With `manual` the loop stops
+  at each request (exit code 3); answer it as its `REQUEST.md` says and run the same command to go on. An interrupted run
+  continues the same way.
+- `--band LO HI`, `--variants`, `--batch`, `--max-n`, `--confirm-n`, `--max-versions`: the settings, explained in `dv/tune/loop.py`.
+- `<run>/report.md` lists every version, its edit, pass count and failure labels.
