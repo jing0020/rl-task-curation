@@ -38,7 +38,7 @@ All distances are in log odds of passing, so 0.5 to 0.75 and 0.25 to 0.5 count a
 | New defect introduced | Repairs it before anything else. |
 
 **What is learned.** Every variant becomes one line in the effect log: the pass counts before and after, and the shift. Expected
-effects start as guesses and move towards the logged ones, with precise results counting for more. They are kept per solver,
+effects start as guesses and move towards the logged ones, with precise results counting for more. A few rollouts of a hard task prove little, so 0/4 barely moves an expectation. Effects are kept per solver,
 because an edit that helps one model says little about another. `python -m dv.tune effects <log>` prints the table.
 
 **Cheap re-measurement.** After an edit that touches only tests or the reference, the old answers are graded again.
@@ -51,21 +51,21 @@ is assumed, so read the table as a comparison and not as a forecast. This is the
 
 | Policy | Accepted within 6 versions | Edit rounds per task | Waits per task | Rollouts per accepted task | Accepted tasks truly in band |
 |---|---|---|---|---|---|
-| adaptive | 92% | 1.99 | 10.4 | 79 | 94% |
-| task only | 87% | 2.17 | 11.0 | 85 | 94% |
+| adaptive | 92% | 1.98 | 10.5 | 80 | 95% |
+| task only | 87% | 2.13 | 10.8 | 84 | 95% |
 | guesses | 86% | 2.14 | 10.8 | 85 | 94% |
 | one size | 79% | 2.39 | 11.3 | 92 | 93% |
-| adaptive, 3 variants | 97% | 1.55 | 10.9 | 90 | 96% |
-| adaptive, 4 variants | 98% | 1.53 | 10.9 | 96 | 95% |
-| adaptive, batches of 16 | 92% | 2.03 | 5.0 | 104 | 97% |
-| adaptive, 3 variants, batches of 8 | 97% | 1.52 | 7.1 | 93 | 96% |
-| adaptive, 3 variants, batches of 16 | 97% | 1.64 | 6.2 | 114 | 97% |
+| adaptive, 3 variants | 97% | 1.52 | 10.7 | 89 | 95% |
+| adaptive, 4 variants | 97% | 1.49 | 10.6 | 95 | 95% |
+| adaptive, batches of 16 | 91% | 2.03 | 5.0 | 105 | 97% |
+| adaptive, 3 variants, batches of 8 | 97% | 1.55 | 7.1 | 93 | 95% |
+| adaptive, 3 variants, batches of 16 | 97% | 1.65 | 6.2 | 113 | 97% |
 
 - Learning from the log helps when the guesses are wrong (92% accepted against 86%) and changes little otherwise.
-- Three variants need 16 to 22% fewer edit rounds and rescue more tasks, most of all when edits are hard to control (89% against 77%).
-  They cost 14% more rollouts and, by themselves, save no waiting on rollouts, because the screen is a step too.
+- Three variants need 15 to 23% fewer edit rounds and rescue more tasks, most of all when edits are hard to control
+  (89% against 77%). They cost 11 to 16% more rollouts and, by themselves, save no waiting on rollouts, because the screen is a step too.
 - Larger batches save the waiting. Three variants with batches of 8 is the default: about 30% fewer waits than one variant
-  with batches of 4, for about 18% more rollouts.
+  with batches of 4, for 16 to 19% more rollouts.
 
 ## Do per-test results help at 0 passes? (measured)
 

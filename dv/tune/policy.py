@@ -91,6 +91,22 @@ def read_log(path: Path | None, solver: str) -> list[dict]:
     return [r for r in map(json.loads, filter(str.strip, path.read_text().splitlines())) if r["solver"] == solver]
 
 
+def evidence(r: dict) -> tuple[float, float]:
+    """What a logged edit says about its shift -> (shift, variance).
+
+    Log odds of a few rollouts mislead: 0/4 looks like a huge drop, though it is common at a 30% pass rate. So the
+    result is compared with what was predicted, in passes, and the prediction is corrected by the surprise
+    (one Newton step for a binomial). A result that hardly tells anything gets a large variance.
+    """
+    (k0, n0), (k, n) = r["before"], r["after"]
+    before = {"passes": k0, "n": n0, "near": r.get("near", [0.5])[0]}
+    predicted = r["gain"] * r["expected"]
+    x = min(max(level(before) + predicted, -3.0), 3.0)
+    p = 1 / (1 + math.exp(-x))
+    info = n * p * (1 - p)
+    return x - level(before) + (k - n * p) / info, 1 / info + level_var(before)
+
+
 def expected_shift(kind: str, others: list[dict]) -> float:
     """Shift of a medium-sized edit: the guess, updated with this type's results on other tasks.
 
@@ -99,8 +115,9 @@ def expected_shift(kind: str, others: list[dict]) -> float:
     num, den = EDITS[kind].shift / PRIOR_SD**2, 1 / PRIOR_SD**2
     for r in others:
         if r["edit"] == kind:
-            w = 1 / ((r["se"] / r["size"]) ** 2 + EDIT_SD**2)
-            num, den = num + w * r["shift"] / r["size"], den + w
+            shift, var = evidence(r)
+            w = r["size"]**2 / (var + EDIT_SD**2)
+            num, den = num + w * shift / r["size"], den + w
     return num / den
 
 
@@ -109,8 +126,9 @@ def gain(own: list[dict]) -> float:
     num = den = 1 / GAIN_SD**2
     for r in own:
         if r["edit"] not in REPAIRS.values():
-            w = 1 / (r["se"] ** 2 + EDIT_SD**2)
-            num, den = num + w * r["shift"] * r["expected"], den + w * r["expected"] ** 2
+            shift, var = evidence(r)
+            w = 1 / (var + EDIT_SD**2)
+            num, den = num + w * shift * r["expected"], den + w * r["expected"] ** 2
     return min(max(num / den, 0.3), 3.0)
 
 
@@ -157,7 +175,7 @@ def choose(v: dict, aim: float, others: list[dict], own: list[dict], used: list[
     kinds = [k for k in EDITS if k not in REPAIRS.values() and EDITS[k].shift * need > 0]
     sign = 1 if need > 0 else -1
     shifts = {k: expected_shift(k, others) for k in kinds}
-    fits = {k: s for k, s in shifts.items() if s * sign > 0.2} or {k: EDITS[k].shift for k in kinds}
+    fits = {k: s for k, s in shifts.items() if s * sign > 0.1} or {k: EDITS[k].shift for k in kinds}
     kind = min(fits, key=lambda k: (used.count(k), abs(g * fits[k] - need)))
     size = min(max(need / (g * fits[kind]), 0.5), 2.0)
     return {"edit": kind, "size": round(size, 2), "need": round(need, 2), "expected": round(size * fits[kind], 2),

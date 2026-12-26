@@ -210,14 +210,14 @@ def test_per_test_results_separate_nearly_solved_from_hopeless():
 
 
 def test_edit_choice_learns_from_the_log():
-    row = {"edit": "cut_scope", "size": 1.0, "se": 0.3, "shift": 0.0, "expected": 1.6}
+    row = {"edit": "cut_scope", "size": 1.0, "expected": 1.6, "gain": 1, "before": [8, 32], "after": [8, 32]}
     assert P.choose(v(0, 8), 0.5, [], [], [])["edit"] == "cut_scope"
     assert P.choose(v(0, 8), 0.5, [row] * 20, [], [])["edit"] == "add_hint"       # cut_scope was shown to do nothing
     assert 0 < P.expected_shift("cut_scope", [row]) < 1.6
 
 
 def test_size_adapts_to_how_this_task_responds():
-    weak = [{"edit": "add_hint", "size": 1.0, "se": 0.3, "shift": 0.1, "expected": 1.5}] * 3
+    weak = [{"edit": "add_hint", "size": 1.0, "expected": 1.5, "gain": 1, "before": [8, 32], "after": [8, 32]}] * 3
     assert P.gain([]) == 1 and P.gain(weak) < 0.6
     assert P.choose(v(2, 8), 0.5, [], weak, [])["size"] > P.choose(v(2, 8), 0.5, [], [], [])["size"]
 
@@ -274,3 +274,10 @@ def test_accepted_runs_export_as_datavalue_tasks(tmp_path):
     got = export(tmp_path / "run", r)
     assert (got["question"], got["signatures"], got["parent_id"]) == (src["question"], src["signatures"], "Demo_1_I")
     assert got["edits"] == [r["versions"][1]["edit"]] and got["rounds"] == 1 and got["confirm_n"] == 32
+
+
+def test_a_zero_in_four_rollouts_is_weak_evidence():
+    row = {"edit": "add_hint", "size": 1.0, "expected": 1.0, "gain": 1, "before": [4, 32]}
+    few, many = ({**row, "after": a} for a in ([0, 4], [0, 32]))
+    assert P.expected_shift("add_hint", [many]) < P.expected_shift("add_hint", [few]) < 1
+    assert P.expected_shift("add_hint", [few]) > 0.4

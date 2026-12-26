@@ -74,8 +74,10 @@ def tune(rng, policy, count, batch, world, effects, log):
         rollouts += n
         # Tests are not simulated, so `near` stays at its neutral value.
         new = {"i": i, "parent": plan["parent"], "edit": plan["edit"], "passes": k, "n": n, "near": 0.5, "labels": FAIR}
-        own += [{"edit": plan["edit"], **w, **P.effect(versions[plan["parent"]], new if j == best else screens[j])}
-                for j, w in enumerate(vs)]
+        for j, w in enumerate(vs):
+            before, after = versions[plan["parent"]], new if j == best else screens[j]
+            own.append({"edit": plan["edit"], **w, "gain": plan["gain"], "before": [before["passes"], before["n"]],
+                        "after": [after["passes"], after["n"]]})
         versions.append(new)
         truth.append(x)
         if verdict == "in":
