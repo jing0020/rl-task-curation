@@ -33,13 +33,15 @@ All distances are in log odds of passing, so 0.5 to 0.75 and 0.25 to 0.5 count a
 |---|---|
 | Too little | Edits the new version for the distance that is left. Repeated shortfalls raise the size of later edits on this task (`gain`). |
 | Too far | Starts from whichever version is closest to the target, and shows the author the difference between the too-easy and too-hard versions, asking to land between them. |
+| Some variants too easy, others too hard | Repeats the same edit from the same version and asks for variants between those two. |
 | Wrong way | Returns to the better version and tries another edit type first. |
 | Same type keeps failing on other tasks | The type's expected effect shrinks, and it is dropped once it is close to nothing. |
 | New defect introduced | Repairs it before anything else. |
 
 **What is learned.** Every variant becomes one line in the effect log: the pass counts before and after, and the shift. Expected
-effects start as guesses and move towards the logged ones, with precise results counting for more. A few rollouts of a hard task prove little, so 0/4 barely moves an expectation. Effects are kept per solver,
-because an edit that helps one model says little about another. `python -m dv.tune effects <log>` prints the table.
+effects start as guesses and move towards the logged ones, with precise results counting for more. A few rollouts of a
+hard task prove little, so 0/4 barely moves an expectation. Effects are kept per solver, because an edit that helps one
+model says little about another. `python -m dv.tune effects <log>` prints the table.
 
 **Cheap re-measurement.** After an edit that touches only tests or the reference, the old answers are graded again.
 New rollouts are bought only if that result could be in the band.
@@ -84,12 +86,68 @@ Tasks that nearly pass every test are no closer to being solved than tasks that 
 often a faulty one, as in the greeting task below. So the loop uses this signal with the small weight fitted here, and only to
 steer edits. This is one 0.5B model on short tasks; agentic tasks may differ.
 
-## First real runs
+## Runs on the warmed-up 0.5B
+
+Eleven KodCode tasks on Harbor 0.31.0, 26 December 2026. The solver was datavalue's warm-2 checkpoint (seed 0, 16-bit, llama.cpp),
+asked once per attempt through `dv.harbor_agent:SingleAnswerAgent` at temperature 1 with no other sampling limits. Claude was the author,
+by hand through the `manual` interface. The tasks are the eight that were too easy and three of the eight that were too hard in
+`results/pass_rates/warm2.json`.
+
+**Nine of eleven tasks were accepted: six hardened, two softened and one unedited. Two ran out of versions.**
+
+| Task | Given | What the loop did | On 32 fresh rollouts |
+|---|---|---|---|
+| Prefill_41456 (delete a value) | 8/8 | change the list in place: 10/24 | **12/32** |
+| Taco_51122 (palindromic subsequence) | 8/8 | empty string, said once: 0/8; the same rule said up front: 4/8 | **16/32** |
+| Algorithm_5509 (palindrome) | 15/16 | ignore digits: 3/24; the same rule as one plain step: 4/8 | **13/32** |
+| Algorithm_36501 (unique elements) | 15/16 | 0/8, 0/8 and 8/8, then a type check said in two places: 4/8 | **19/32** |
+| Filter_52428 (bubble sort) | 8/8 | type check: 25/32, then 3/24, then between those two: 4/8 | **10/32** |
+| Filter_1291 (greeting) | 0/8 | repair the faulty test: 8/8; new check: 7/32; hint: 8/24 | **8/32**, on the band's edge |
+| Filter_35279 (rows with the highest sum) | 0/8 | simpler rule: 2/16; said more plainly: 4/8 | **17/32** |
+| Algorithm_23927 (factorial) | 5/8 | nothing | **24/32**, unedited |
+| Leetcode_461 (run lengths) | 2/16 | simpler: 9/32; other formats, examples and hints: 8/8, 0/8, 6/32; a list instead of a string: 4/8 | **11/32** |
+| Evol_6887 (warmer days) | 8/8 | five edits: 8/8, 1/16, 0/8, 5/8, 9/32 | 29/32 after edit 4, so not accepted |
+| Filter_52716 (Fahrenheit) | 8/8 | five edits: 8/8, 14/16, 4/8, 1/16, 2/16 | 29/32 after edit 3, so not accepted |
+
+Together these runs used 1,308 rollouts, not counting the runs of the reference solution.
+
+**Where a rule stands sets how hard it is.** This was the most useful finding. The solver recites the standard answer to a well-known task and
+overlooks what was added. How often it overlooks a rule depends on how visible the rule is, and that can be tuned in steps:
+
+| Same rule | Less visible | In between | More visible |
+|---|---|---|---|
+| Unique elements: `TypeError` for a non-list | in one place: 0/8 | in two places: 23/40, or 4/4 with other places | in three places: 4/4 |
+| Bubble sort: `TypeError` for a non-integer | in brackets: 3/24 | inside the first sentence: 14/40 | own sentence: 25/32 |
+| Palindromic subsequence: 0 for an empty string | before the sample: 0/8 | in two places, without emphasis: 0/4 | in bold up front and at the return value: 20/40 |
+| Fahrenheit: `ValueError` below absolute zero | as a remark ("are a `ValueError`"): 2/16 | | as an instruction ("raise a"): 33/40 |
+| Temperatures: two input checks | in one sentence: 1/16 | | as numbered steps: 34/40 |
+
+These counts put first measurements and confirmations together; counts out of 4 are screens. The pattern is not perfect: a longer
+explanation of the numbered temperature steps scored 0/4. Two things changed in the loop because of this: requests for a new rule now tell the author
+how to use placement, and a round whose variants land on both sides of the band is repeated between those two. Both came in while the runs were
+going on, so the early rounds did not have them.
+
+Other findings:
+
+- **New rules overshoot.** Of 48 variants that added a rule, 24 were never solved and 9 always. A change to the main computation (at least 2 degrees
+  warmer, digits do not count) was mostly ignored. A separate check was followed more often.
+- **The author was too optimistic, also here.** Fully measured edits were predicted to pass at 0.57 on average and passed at 0.39.
+- **Eight rollouts can mislead.** Two versions measured 4/8 and 5/8 and then 29/32. Sampling one of them directly gave 25/32, so its rate is
+  about 0.8 and the first 8 were unlucky. The fresh rollouts caught both.
+- **One accepted task may lie just outside.** 8/32 is exactly 0.25.
+- **A version that stays undecided is not confirmed.** The last version of the warmer-days task measured 9/32, inside the band but too close to its
+  edge for the stopping rule. It may well be in range.
+- **The tasks are still simple.** Most accepted edits test whether the solver notices a stated input check. Whether that is worth training on is what the
+  edited-task experiment has to show.
+
+Every variant's result is in `results/tuning/warm2_effects.jsonl`.
+
+## First real runs, on the original 0.5B
 
 Four KodCode tasks on Harbor 0.31.0, 25 December 2026. The solver was the original Qwen2.5-Coder-0.5B-Instruct (8-bit, llama.cpp,
 temperature 1 and otherwise llama.cpp's default sampling), asked once per attempt. Claude was the author, by hand through the `manual`
-interface. **One task was accepted, unedited. No edited task has reached acceptance yet**; I stopped after two or three rounds, because the project
-moves to the warmed-up 0.5B.
+interface. **One task was accepted, unedited, and no edited task.** These runs stopped after two or three rounds, because the project
+moved to the warmed-up 0.5B.
 
 | Task | Given | After edit 1 | After edit 2 | After edit 3 |
 |---|---|---|---|---|
@@ -107,7 +165,7 @@ moves to the warmed-up 0.5B.
 - **The author was too optimistic** in most rounds: predicted 0.75, 0.6, 0.65 and 0.6 gave 2/16, 0/8, 0/8 and 0/8.
 - **Four screening rollouts mislead easily.** A variant screened at 3/4 measured 7/32.
 - **Many failures were not about the task.** The function was right, but the file ran its own wrong example checks and crashed on import.
-  These now have their own label, `broken_file`. The warmed-up model should do this less.
+  These now have their own label, `broken_file`. The warmed-up model rarely does this.
 
 Every variant's result is in `results/tuning/qwen25coder05b_effects.jsonl`. Rows measured by `screen` rest on 4 rollouts or fewer. Two shifts of
 about +0.8 there come from 0/8 followed by 0/3 or 0/4 and mean nothing; the code now logs such cases as 0.
@@ -122,5 +180,7 @@ out attempts that ended in an error before the solver said anything.
 - Passing attempts are not read, so a solver that passes by exploiting the tests goes unnoticed.
 - All variants of a round use one edit type. Mixing types is untested.
 - The band and the effect of edits hold for the solver that was measured. Another solver needs its own run.
-- The solver agent of these runs was a throwaway version of `dv/harbor_agent.py` (pull request 4), which should be used from now on.
+- The solver agent of the runs on the original 0.5B was a throwaway version of `dv/harbor_agent.py`; the warm-2 runs used that file.
+- The simulation above does not include the step that aims between two variants of one round.
+- Whether edited tasks train a model as well as natural ones is a separate experiment.
 - Numbers marked `GUESS` in the code are untested.
