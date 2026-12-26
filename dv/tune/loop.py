@@ -53,6 +53,17 @@ class Stuck(Exception):
 
 NEEDS_NEW_TESTS = ("harder_cases", "add_requirement")
 
+# How to size a change of behaviour, from the warm-2 runs (docs/tuning_loop.md). Small solvers recite the usual answer.
+STRENGTH_TIPS = """
+How to set the strength of a new rule:
+
+- Where the rule stands matters as much as what it says. Stated up front, repeated where the return value is
+  described and shown in an example, it is milder. Stated once at the end, it is stronger.
+- A separate check (an error for bad input, a special case) is milder than a change to the main computation,
+  which a solver that recites the usual answer ignores.
+- Writing the same rule at different places is a good way to get versions of different strength.
+"""
+
 EDIT_REQUEST = """# Edit this RL coding task
 
 The task is in {folders} (Harbor format). The model `{solver}` passes it in {k} of {n} attempts ({p:.0%}).
@@ -183,12 +194,20 @@ class Loop:
     def plan(self, i: int) -> dict:
         f = self.dir(i) / "plan.json"
         if not f.exists():
-            v = P.parent(self.versions, self.cfg.aim)
+            v, last, two = P.parent(self.versions, self.cfg.aim), self.versions[-1], None
+            # The last round missed, but its variants lie on both sides of the band: try again between them.
+            if last["i"] and last["verdict"] in ("below", "above") and not P.defect(last["labels"]):
+                two = P.straddle(last, self.cfg.lo, self.cfg.hi)
+            if two:
+                v = self.versions[last["parent"]]
             used = [w["edit"] for w in self.versions if w["parent"] == v["i"]]
             log = P.read_log(self.log, self.runner.solver)
             own, others = ([r for r in log if (r["run"] == self.run_dir.name) == mine] for mine in (True, False))
+            p = {"parent": v["i"], **P.choose(v, self.cfg.aim, others, own, used, last["edit"] if two else None)}
+            if two:
+                p["between"] = [{"task": f"v{last['i']}/{x['task']}", "summary": x["summary"]} for x in two]
             f.parent.mkdir(parents=True)
-            f.write_text(json.dumps({"parent": v["i"], **P.choose(v, self.cfg.aim, others, own, used)}, indent=1))
+            f.write_text(json.dumps(p, indent=1))
         return json.loads(f.read_text())
 
     def edit(self, i: int, plan: dict) -> dict:
@@ -204,11 +223,15 @@ class Loop:
                 L.write_evidence(f, v["attempts"], L.pick_failures(v["attempts"], c.label_limit))
                 (f / "history.md").write_text(self.table())
                 between = ""
-                if easy and hard and not repair:
+                pair = None
+                if "between" in plan:
+                    pair = [(self.run_dir / x["task"], x["summary"]) for x in plan["between"]]
+                elif easy and hard and not repair:
+                    pair = [(self.dir(w["i"]) / "task", f"v{w['i']}, {w['passes']}/{w['n']} passed") for w in (easy, hard)]
+                if pair:
                     (f / "bracket.md").write_text(
-                        f"v{easy['i']} is too easy ({easy['passes']}/{easy['n']}) and v{hard['i']} is too hard "
-                        f"({hard['passes']}/{hard['n']}).\nDifference, from the easy one to the hard one:\n\n```diff\n"
-                        + T.diff(self.dir(easy["i"]) / "task", self.dir(hard["i"]) / "task") + "\n```\n")
+                        f"Too easy: {pair[0][1]}\nToo hard: {pair[1][1]}\n\nDifference, from the easy one to the hard one:\n\n"
+                        "```diff\n" + T.diff(pair[0][0], pair[1][0]) + "\n```\n")
                     between = ("\n- `bracket.md`: one version that is too easy and one that is too hard. "
                                "Your edits should land between them.")
                 amount = "" if repair else (
@@ -217,7 +240,8 @@ class Loop:
                      "same task") + ":\n\n" + "\n".join(f"- `task-{j + 1}/`: aim for about {x['target']:.0%} of attempts "
                                                        "passing" for j, x in enumerate(vs))
                     + "\n\n`history.md` shows what earlier edits were predicted to do and what they did. If they fell "
-                      "short or\nwent too far, size these accordingly.\n")
+                      "short or\nwent too far, size these accordingly.\n"
+                    + (STRENGTH_TIPS if kind in NEEDS_NEW_TESTS else ""))
                 (f / "REQUEST.md").write_text(EDIT_REQUEST.format(
                     solver=self.runner.solver, k=v["passes"], n=v["n"], p=v["passes"] / max(v["n"], 1), aim=c.aim,
                     folders=", ".join(f"`task-{j + 1}/`" for j in range(len(vs))), more=", ..." if len(vs) > 1 else "",
@@ -259,6 +283,7 @@ class Loop:
         if not (self.dir(i) / "task").exists():
             T.copy(folder / f"task-{best + 1}", self.dir(i) / "task")
         rows = [{**vs[j], "summary": answer["variants"][j]["summary"], "screen": screens.get(j), "chosen": j == best,
+                 "task": f"{folder.name}/task-{j + 1}",
                  "predicted": answer["variants"][j].get("predicted_pass_rate")} for j in usable]
         return {"variants": rows, **next(r for r in rows if r["chosen"])}
 
