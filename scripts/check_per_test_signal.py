@@ -24,7 +24,15 @@ from scipy.optimize import minimize
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from dv.kodcode import load_tasks  # noqa: E402
-from dv.tune.chat_agent_text import extract_code  # noqa: E402
+
+CODE_BLOCK = re.compile(r"```(?:python|py|Python)?[ \t]*\n(.*?)```", re.S)
+
+
+def extract_code(text: str) -> str:
+    """The rule datavalue's dv/codeenv.py uses: the last block that defines something, else the whole text."""
+    blocks = CODE_BLOCK.findall(text) or [t.split("\n", 1)[-1] for t in text.split("```", 1)[1:]]
+    return next((b for b in reversed(blocks) if re.search(r"^\s*(def|class) ", b, re.M)), blocks[-1] if blocks else text)
+
 
 # One interpreter per task runs its 4 answers, each in a forked child that reports the share of tests passed.
 RUNNER = r'''

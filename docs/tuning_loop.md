@@ -49,13 +49,23 @@ New rollouts are bought only if that result could be in the band.
 `scripts/simulate_tuning.py` runs the loop's own policy code and stopping rule against simulated tasks. How edits behave there
 is assumed, so read the table as a comparison and not as a forecast. This is the middle case, where the starting guesses are off:
 
-SIMTABLE
+| Policy | Accepted within 6 versions | Edit rounds per task | Waits per task | Rollouts per accepted task | Accepted tasks truly in band |
+|---|---|---|---|---|---|
+| adaptive | 92% | 1.99 | 10.4 | 79 | 94% |
+| task only | 87% | 2.17 | 11.0 | 85 | 94% |
+| guesses | 86% | 2.14 | 10.8 | 85 | 94% |
+| one size | 79% | 2.39 | 11.3 | 92 | 93% |
+| adaptive, 3 variants | 97% | 1.55 | 10.9 | 90 | 96% |
+| adaptive, 4 variants | 98% | 1.53 | 10.9 | 96 | 95% |
+| adaptive, batches of 16 | 92% | 2.03 | 5.0 | 104 | 97% |
+| adaptive, 3 variants, batches of 8 | 97% | 1.52 | 7.1 | 93 | 96% |
+| adaptive, 3 variants, batches of 16 | 97% | 1.64 | 6.2 | 114 | 97% |
 
-- Learning from the log helps when the guesses are wrong (92% accepted against 86%) and changes nothing when they are right.
-- Three variants need about 15 to 20% fewer edit rounds and rescue more tasks, most of all when edits are hard to control (90% against 78%).
-  They cost about 14% more rollouts and, by themselves, save no waiting on rollouts, because the screen is a step too.
-- Larger batches save the waiting. Three variants with batches of 8 is the default: about a third fewer waits than one variant
-  with batches of 4, for 18 to 21% more rollouts.
+- Learning from the log helps when the guesses are wrong (92% accepted against 86%) and changes little otherwise.
+- Three variants need 16 to 22% fewer edit rounds and rescue more tasks, most of all when edits are hard to control (89% against 77%).
+  They cost 14% more rollouts and, by themselves, save no waiting on rollouts, because the screen is a step too.
+- Larger batches save the waiting. Three variants with batches of 8 is the default: about 30% fewer waits than one variant
+  with batches of 4, for about 18% more rollouts.
 
 ## Do per-test results help at 0 passes? (measured)
 
@@ -70,11 +80,39 @@ whether the share of tests those answers passed predicts the next 4 answers.
 | 50% to 75% | 187 | 17.6% | 5.7% |
 | 75% to 100% | 81 | 9.9% | 3.1% |
 
-Tasks that nearly pass are no closer to being solved than tasks that pass nothing. A likely reason is that one test nobody can pass is
+Tasks that nearly pass every test are no closer to being solved than tasks that pass nothing. A likely reason is that one test nobody can pass is
 often a faulty one, as in the greeting task below. So the loop uses this signal with the small weight fitted here, and only to
 steer edits. This is one 0.5B model on short tasks; agentic tasks may differ.
 
-REALRUNS
+## First real runs
+
+Four KodCode tasks on Harbor 0.31.0, 25 December 2026. The solver was the original Qwen2.5-Coder-0.5B-Instruct (8-bit, llama.cpp,
+temperature 1 and otherwise llama.cpp's default sampling), asked once per attempt. Claude was the author, by hand through the `manual`
+interface. **One task was accepted, unedited. No edited task has reached acceptance yet**; I stopped after two or three rounds, because the project
+moves to the warmed-up 0.5B.
+
+| Task | Given | After edit 1 | After edit 2 | After edit 3 |
+|---|---|---|---|---|
+| Filter_52716 (Fahrenheit) | 5/8, then 20/32 fresh: accepted | | | |
+| Filter_4327 (gcd) | 0/8 | `clarify` 1/16 | `add_hint` 9/32, at the band's edge | |
+| Leetcode_461 (run lengths) | 0/8 | `cut_scope` 2/16 | `cut_scope` 0/8, wrong way | `add_hint` on version 1: 7/32, just below |
+| Filter_1291 (greeting) | 0/8 | `fix_tests` 21/24, too easy | `add_requirement` 0/8 | `harder_cases` on version 1: 0/8 |
+
+- **Reading attempts paid off at once.** The greeting task looked impossible at 0/8. One test contradicted the code given in the
+  instruction, and fixing it took the task to 21/24. Making that task easier would have been the wrong edit.
+- **Softening moved gradually, hardening fell off a cliff.** The solver passes the greeting task by copying the given code. Six different changes,
+  down to swapping one word, all scored 0/4 or 0/8. Both rounds asked for pass rates of 20% to 71%.
+- **The loop reacted as designed.** After the wrong-way edit it returned to version 1 and changed edit type. After the overshoot it raised the
+  task's `gain` to 1.57 and showed the author both ends.
+- **The author was too optimistic** in most rounds: predicted 0.75, 0.6, 0.65 and 0.6 gave 2/16, 0/8, 0/8 and 0/8.
+- **Four screening rollouts mislead easily.** A variant screened at 3/4 measured 7/32.
+- **Many failures were not about the task.** The function was right, but the file ran its own wrong example checks and crashed on import.
+  These now have their own label, `broken_file`. The warmed-up model should do this less.
+
+Every variant's result is in `results/tuning/qwen25coder05b_effects.jsonl`. Rows measured by `screen` rest on 4 rollouts or fewer. Two shifts of
+about +0.8 there come from 0/8 followed by 0/3 or 0/4 and mean nothing; the code now logs such cases as 0.
+One screening round was discarded and repeated: the model server was overloaded, and Harbor counted its time-outs as failed attempts. The loop now leaves
+out attempts that ended in an error before the solver said anything.
 
 ## Not done yet
 
@@ -84,4 +122,5 @@ REALRUNS
 - Passing attempts are not read, so a solver that passes by exploiting the tests goes unnoticed.
 - All variants of a round use one edit type. Mixing types is untested.
 - The band and the effect of edits hold for the solver that was measured. Another solver needs its own run.
+- The solver agent of these runs was a throwaway version of `dv/harbor_agent.py` (pull request 4), which should be used from now on.
 - Numbers marked `GUESS` in the code are untested.

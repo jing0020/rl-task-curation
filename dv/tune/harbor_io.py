@@ -25,7 +25,7 @@ class Harbor:
     @property
     def solver(self) -> str:
         """Pass rates and edit effects belong to one solver, so everything logged carries this name."""
-        args = [a for a in self.agent_args if not a.startswith("endpoint=")]
+        args = [a for a in self.agent_args if not a.startswith("api_base=")]
         return " ".join([self.agent.split(":")[-1], self.model or "", *args]).strip()
 
     def _call(self, args: list[str], job: Path) -> list[dict]:
@@ -41,7 +41,13 @@ class Harbor:
             if r.returncode or not (job / "result.json").exists():
                 raise RuntimeError(f"harbor {' '.join(args)} failed:\n{(r.stdout + r.stderr)[-3000:]}")
             done.touch()
-        return read_job(str(job))
+        attempts = read_job(str(job))
+        for a in attempts:
+            # Harbor counts a timeout as the agent's failure. If the agent never got to say anything, the model
+            # server was stuck, and that is not evidence about the task.
+            if a["error"] and not a["steps"]:
+                a["passed"] = None
+        return attempts
 
     def rollouts(self, task: Path, n: int, job: Path) -> list[dict]:
         args = ["run", "-q", "-p", str(task), "-k", str(n), "--agent", self.agent]

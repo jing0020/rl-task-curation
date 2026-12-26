@@ -250,3 +250,27 @@ def test_authors_only_exchange_files(tmp_path):
 def test_no_passes_before_and_after_is_not_logged_as_progress():
     assert P.effect(v(0, 8), v(0, 4))["shift"] == 0
     assert P.effect(v(0, 8), v(2, 4))["shift"] > 0
+
+
+def test_a_timeout_before_the_first_answer_is_not_a_failed_attempt(tmp_path, monkeypatch):
+    from dv.tune import harbor_io
+    (tmp_path / "job.done").touch()
+    trial = {"trial": "t", "passed": False, "error": "AgentTimeoutError: x", "steps": []}
+    monkeypatch.setattr(harbor_io, "read_job", lambda _: [dict(trial), {**trial, "steps": [{"source": "agent"}]},
+                                                          {**trial, "error": None}])
+    got = harbor_io.Harbor("a").rollouts(tmp_path, 3, tmp_path / "job")
+    assert [a["passed"] for a in got] == [None, False, False]
+
+
+def test_accepted_runs_export_as_datavalue_tasks(tmp_path):
+    from dv.harbor_tasks import write_task
+    from dv.tune.export import export
+    src = {"id": "Demo_1_I", "question": "Add two numbers.", "tests": "def test_a():\n    assert add(1, 2) == 3\n",
+           "solution": "def add(a: int, b=0):\n    \"\"\"Sum.\"\"\"\n    return a + b\n", "signatures": ["def add(a: int, b=0):"],
+           "subset": "Demo", "difficulty": "easy"}
+    r = loop(tmp_path, FakeAuthor([0.5])).run()
+    T.shutil.rmtree(tmp_path / "run/v1/task")
+    T.copy(T.Path(write_task(src, str(tmp_path / "made"))), tmp_path / "run/v1/task")
+    got = export(tmp_path / "run", r)
+    assert (got["question"], got["signatures"], got["parent_id"]) == (src["question"], src["signatures"], "Demo_1_I")
+    assert got["edits"] == [r["versions"][1]["edit"]] and got["rounds"] == 1 and got["confirm_n"] == 32

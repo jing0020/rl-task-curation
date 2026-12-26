@@ -54,7 +54,7 @@ python -m dv.tune export runs/tune/* > accepted.jsonl      # accepted tasks as d
 ```
 
 - `--agent`, `--model`, `--ak`: who attempts the task, as for `harbor run`. For a small model behind an OpenAI-compatible
-  server use `--agent dv.tune.chat_agent:ChatAgent --ak endpoint=http://localhost:8000/v1` (one request, one file).
+  server use `dv.harbor_agent:SingleAnswerAgent` (pull request 4) with `--ak api_base=http://127.0.0.1:8000/v1`.
 - `--author`: `manual`, `claude`, `codex`, `gemini`, or any shell command containing `{prompt}`. With `manual` the loop stops
   at each request (exit code 3); answer it as its `REQUEST.md` says and run the same command to go on. An interrupted run
   continues the same way.
