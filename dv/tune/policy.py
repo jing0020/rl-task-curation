@@ -157,8 +157,25 @@ def parent(versions: list[dict], aim: float) -> dict:
     return min(reversed(sound), key=lambda v: abs(level(v) - logit(aim)))
 
 
-def choose(v: dict, aim: float, others: list[dict], own: list[dict], used: list[str]) -> dict:
-    """The next edit of version `v`. `used` lists edit types already tried from it.
+def straddle(last: dict, lo: float, hi: float) -> tuple[dict, dict] | None:
+    """The weakest variant of the last round that was still too hard and the strongest that was still too easy.
+
+    If a round has both, the target lies between two versions of one edit, which is a better lead than
+    a new edit type. The chosen variant counts with its full measurement, the others with their screens.
+    """
+    rate = {}
+    for j, x in enumerate(last["variants"]):
+        r = last if x["chosen"] else x["screen"]
+        if r and r["n"]:
+            rate[j] = r["passes"] / r["n"]
+    easy, hard = [j for j in rate if rate[j] > hi], [j for j in rate if rate[j] < lo]
+    if not easy or not hard or last["edit"] in REPAIRS.values():
+        return None
+    return last["variants"][min(easy, key=rate.get)], last["variants"][max(hard, key=rate.get)]
+
+
+def choose(v: dict, aim: float, others: list[dict], own: list[dict], used: list[str], keep: str | None = None) -> dict:
+    """The next edit of version `v`. `used` lists edit types already tried from it; `keep` fixes the type.
 
     need      change in log odds that would reach the target
     size      1 is a medium edit; from 0.5 to 2
@@ -176,9 +193,9 @@ def choose(v: dict, aim: float, others: list[dict], own: list[dict], used: list[
     sign = 1 if need > 0 else -1
     shifts = {k: expected_shift(k, others) for k in kinds}
     fits = {k: s for k, s in shifts.items() if s * sign > 0.1} or {k: EDITS[k].shift for k in kinds}
-    kind = min(fits, key=lambda k: (used.count(k), abs(g * fits[k] - need)))
-    size = min(max(need / (g * fits[kind]), 0.5), 2.0)
-    return {"edit": kind, "size": round(size, 2), "need": round(need, 2), "expected": round(size * fits[kind], 2),
+    kind = keep or min(fits, key=lambda k: (used.count(k), abs(g * fits[k] - need)))
+    size = min(max(need / (g * fits.get(kind, EDITS[kind].shift)), 0.5), 2.0)
+    return {"edit": kind, "size": round(size, 2), "need": round(need, 2), "expected": round(size * fits.get(kind, EDITS[kind].shift), 2),
             "gain": round(g, 2)}
 
 

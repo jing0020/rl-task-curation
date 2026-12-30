@@ -142,6 +142,16 @@ def test_overshoot_starts_again_from_the_better_version_and_shows_both(tmp_path)
     assert "bracket.md" in a.requests[-2] + a.requests[-1] + a.requests[-3]
 
 
+def test_a_round_that_straddles_the_band_is_repeated_between_its_variants(tmp_path):
+    a = FakeAuthor([[0.0, 0.0, 1.0], [0.5, 0.5, 0.5]])
+    run = loop(tmp_path, a, p=1.0)
+    r = run.run()
+    assert r["status"] == "accepted" and r["final"] == 2
+    plans = [json.loads((run.dir(i) / "plan.json").read_text()) for i in (1, 2)]
+    assert plans[1]["parent"] == 0 and plans[1]["edit"] == plans[0]["edit"]
+    assert "-p=1.0\n+p=0.0" in (run.dir(2) / "ask-edit-0/bracket.md").read_text()
+
+
 def test_defects_are_repaired_before_difficulty_is_tuned(tmp_path):
     r = loop(tmp_path, FakeAuthor([], "faulty_tests",
                                   lambda t, _: (t / "tests/test_solution.py").write_text("def test_ok():\n    pass\n")),
