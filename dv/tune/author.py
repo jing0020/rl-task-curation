@@ -16,7 +16,7 @@ PROMPT = "Read REQUEST.md in the current folder and do exactly what it says. Fin
 # Non-interactive commands for common agents. {prompt} is filled in, already quoted.
 # GUESS: the flags follow each tool's documentation and were not run as part of this prototype.
 PRESETS = {
-    "claude": "claude -p {prompt} --permission-mode acceptEdits",
+    "claude": "claude -p {prompt} --permission-mode acceptEdits --tools Read,Write,Edit,Glob,Grep",
     "codex": "codex exec --full-auto --skip-git-repo-check {prompt}",
     "gemini": "gemini --approval-mode auto_edit -p {prompt}",
 }
@@ -24,6 +24,10 @@ PRESETS = {
 
 class Waiting(Exception):
     """The author has not answered yet. Run the loop again once answer.json exists."""
+
+
+class AuthorFailed(Exception):
+    """The author's command itself failed, for example because it is not signed in. Asking again would not help."""
 
 
 class ManualAuthor:
@@ -52,6 +56,8 @@ class CommandAuthor:
             except subprocess.TimeoutExpired:
                 raise BadAnswer(f"the author did not finish within {self.timeout} s") from None
             (folder / "author.log").write_text(r.stdout + r.stderr)
+            if r.returncode and not (folder / "answer.json").exists():
+                raise AuthorFailed(f"`{self.name}` exited with {r.returncode}: {(r.stdout + r.stderr).strip()[-500:]}")
         return read_answer(folder)
 
 

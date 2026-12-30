@@ -27,7 +27,8 @@ def main() -> int:
     r.add_argument("--band", type=float, nargs=2, default=(0.25, 0.75), metavar=("LO", "HI"))
     for f in fields(Config):
         if f.name not in ("lo", "hi"):
-            r.add_argument("--" + f.name.replace("_", "-"), type=float if f.name == "target" else int, default=f.default)
+            r.add_argument("--" + f.name.replace("_", "-"), default=f.default, choices=list(policy.HARDER) if f.name == "hardening" else None,
+                           type={"target": float, "notice_max": float, "hardening": str}.get(f.name, int))
     x = sub.add_parser("export", help="accepted runs to JSON lines for datavalue's scripts/rl/run_arms.py")
     x.add_argument("runs", type=Path, nargs="+")
     e = sub.add_parser("effects", help="how far each edit type moved the pass rate")
