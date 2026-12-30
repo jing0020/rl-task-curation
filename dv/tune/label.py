@@ -41,6 +41,7 @@ How to decide:
 1. Work out from `instruction.md` alone what a correct answer is. Then compare that with the tests.
 2. If a failing assertion follows from the instruction, the label is `real_difficulty` or `overlooked`, even when
    every attempt fails it. It is `overlooked` only if nothing in the answer deals with the rule that the assertion checks.
+   Following a rule but missing a consequence of it is `real_difficulty`. So is code with a syntax error, unless its logic is right.
 3. A test that every attempt fails in the same way is a reason to look for a defect. It is not proof of one.
 4. An attempt that fails several tests gets the label of the failure that would remain if the others were fixed;
    use `real_difficulty` or `overlooked` if any fair test fails. If the file did not load, no test ran: judge the code in it.

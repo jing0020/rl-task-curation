@@ -47,9 +47,13 @@ committed; only question ids are.
 `python -m dv.tune run` measures a task, has a coding agent label why attempts fail and edit the task, checks the edit
 and measures again, until the pass rate is in the band (default 0.25 to 0.75). How it decides, what it learns, and results: [`docs/tuning_loop.md`](docs/tuning_loop.md).
 
+Harder edits change the problem itself, and each hardened task is checked for being hard only because the solver overlooked the change.
+
+With `--author manual` the loop stops at each request, and any running coding agent can answer it by following [`docs/author_agent.md`](docs/author_agent.md).
+
 ```bash
 python -m dv.tune run runs/tasks/<task> runs/tune/<name> --agent claude-code --model <model> \
-    --author codex --log runs/tune/effects.jsonl
+    --author manual --log runs/tune/effects.jsonl
 python -m dv.tune effects runs/tune/effects.jsonl          # what each edit type did, per solver
 python -m dv.tune export runs/tune/* > accepted.jsonl      # accepted tasks as datavalue task dicts
 ```

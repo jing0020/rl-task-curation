@@ -69,6 +69,9 @@ The task must become harder to solve, not easier to misread:
   operation put before, after or inside the present one that can be written as a separate step (sort by another key, treat only
   the even numbers, keep only some elements first). Two such steps in a row are stronger. A changed condition inside a
   well-known loop looks small, but a 0.5B solver almost never makes it. So make the mildest version really mild.
+- What landed in the band before: the same task over a list of lists with one overall result, and sorting points by their
+  distance from a given point. Two easy changes at once (only even numbers and descending order) already gave 0 of 8.
+- `tried.md`, if present, has every variant tried so far on this task, how often it passed, and one failed answer.
 - `evidence/passed-*.md` shows how the solver solves the present version, if it does.
 """
 
@@ -294,6 +297,9 @@ class Loop:
                 L.write_evidence(f, v["attempts"], L.pick_failures(v["attempts"], c.label_limit),
                                  2 if kind in P.NEW_BEHAVIOUR else 0)
                 (f / "history.md").write_text(self.table())
+                tried = sorted(self.run_dir.glob("v*/screened.md"))
+                if tried:
+                    (f / "tried.md").write_text("\n\n".join(x.read_text() for x in tried))
                 between = ""
                 pair = None
                 if "between" in plan:
@@ -356,6 +362,10 @@ class Loop:
                 k, n = self._count(attempts)
                 self.fresh += len(attempts)
                 screens[j] = {"passes": k, "n": n, "near": round(L.near(attempts), 3)}
+            (self.dir(i) / "screened.md").write_text(f"# v{i}, `{kind}` on v{v['i']}\n\n" + "\n\n".join(
+                f"## {answer['variants'][j]['summary']}\n\n{screens[j]['passes']} of {screens[j]['n']} attempts passed.\n\n"
+                + "".join(L.render(a, 2500).replace("\n#", "\n###") for a in L.pick_failures(attempts, 1))
+                for j, attempts in zip(usable, got)))
             best = usable[P.pick(v, plan, [vs[j] for j in usable], [screens[j] for j in usable], c.aim)]
             self.say(f"v{i}: screened " + ", ".join(f"{s['passes']}/{s['n']}" for s in screens.values())
                      + f"; going on with variant {best + 1}")

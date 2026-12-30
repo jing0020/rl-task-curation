@@ -150,6 +150,7 @@ def test_a_round_that_straddles_the_band_is_repeated_between_its_variants(tmp_pa
     plans = [json.loads((run.dir(i) / "plan.json").read_text()) for i in (1, 2)]
     assert plans[1]["parent"] == 0 and plans[1]["edit"] == plans[0]["edit"]
     assert "-p=1.0\n+p=0.0" in (run.dir(2) / "ask-edit-0/bracket.md").read_text()
+    assert (run.dir(2) / "ask-edit-0/tried.md").read_text().count("of 4 attempts passed") == 3
 
 
 def test_defects_are_repaired_before_difficulty_is_tuned(tmp_path):
