@@ -53,8 +53,8 @@ With `--author manual` the loop stops at each request, and any running coding ag
 
 ```bash
 python -m dv.tune run runs/tasks/<task> runs/tune/<name> --agent claude-code --model <model> \
-    --author manual --log runs/tune/effects.jsonl
-python -m dv.tune effects runs/tune/effects.jsonl          # what each edit type did, per solver
+    --author manual --author-name claude --log runs/tune/effects.jsonl --learn-from results/tuning/*.jsonl
+python -m dv.tune effects runs/tune/effects.jsonl          # what each edit type did, per solver and author
 python -m dv.tune export runs/tune/* > accepted.jsonl      # accepted tasks as datavalue task dicts
 ```
 

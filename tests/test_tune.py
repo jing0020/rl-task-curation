@@ -252,6 +252,23 @@ def test_a_declined_edit_is_replaced_by_another_kind(tmp_path):
     assert r["status"] == "accepted" and declined and r["versions"][1]["edit"] not in declined
 
 
+def test_a_reminder_that_was_replaced_is_not_used(tmp_path):
+    lp = loop(tmp_path, FakeAuthor([]))
+    row = lambda i, parent, edit, text: {"i": i, "parent": parent, "edit": edit, "reminder": text}
+    lp.versions = [row(0, None, None, None), row(1, 0, "add_step", "group them"), row(2, 1, "cut_scope", "only the first"),
+                   row(3, 2, "spell_out", None)]
+    assert [lp._reminder(i) for i in range(4)] == ["", "group them", "only the first", "only the first"]
+
+
+def test_a_renamed_function_does_not_hide_that_the_old_solution_still_works(tmp_path):
+    (tmp_path / "old.py").write_text("def f(x):\n    return x\n")
+    (tmp_path / "new.py").write_text("def g(x):\n    return x\n")
+    T.alias_renamed(tmp_path / "old.py", tmp_path / "new.py")
+    ns = {}
+    exec((tmp_path / "old.py").read_text(), ns)
+    assert ns["g"](1) == 1
+
+
 def test_the_reminder_goes_after_the_question(tmp_path):
     (tmp_path / "instruction.md").write_text("Question\n\n---\n\nWrite it to x.py\n")
     T.add_reminder(tmp_path, "Mind this.")
