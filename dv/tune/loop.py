@@ -65,24 +65,20 @@ The task must become harder to solve, not easier to misread:
 - Change what the main computation has to do. Input checks, special cases for None or empty input, rounding, output
   formats and extra exceptions are refused, because they only test whether the solver notices them.
 - The result must still be one sensible problem, not two glued together.
-- Set the strength by how the solver works. A small solver recites the usual code and rarely bends it. Mildest is a common
-  operation put before, after or inside the present one that can be written as a separate step (sort by another key, treat only
-  the even numbers, keep only some elements first). Two such steps in a row are stronger. A changed condition inside a
-  well-known loop looks small, but a 0.5B solver almost never makes it. So make the mildest version really mild.
-- What landed in the band before: the same task over a list of lists with one overall result, and sorting points by their
-  distance from a given point. Two easy changes at once (only even numbers and descending order) already gave 0 of 8.
+- Set the strength by what this solver can do, not by what looks hard to you. `experience.md`, if present, lists what such edits did on
+  other tasks. Look for what separates the ones that landed in the band from the others. Without it, make the three
+  versions differ widely, because solvers differ in what they find hard.
 - `tried.md`, if present, has every variant tried so far on this task, how often it passed, and one failed answer.
 - `evidence/passed-*.md` shows how the solver solves the present version, if it does.
 """
 
-# For hardening="rule", from the first warm-2 runs. Small solvers recite the usual answer.
+# For hardening="rule".
 STRENGTH_TIPS = """
 How to set the strength of a new rule:
 
 - Where the rule stands matters as much as what it says. Stated up front, repeated where the return value is
   described and shown in an example, it is milder. Stated once at the end, it is stronger.
-- A separate check (an error for bad input, a special case) is milder than a change to the main computation,
-  which a solver that recites the usual answer ignores.
+- `experience.md`, if present, lists what such edits did on other tasks. Size yours by it.
 - Writing the same rule at different places is a good way to get versions of different strength.
 """
 
@@ -131,9 +127,10 @@ something else. Write `{"cannot": "<why>"}` as the answer, and the loop picks an
 
 
 class Loop:
-    def __init__(self, task: Path, run: Path, runner, author, cfg: Config, log: Path | None = None, say=print):
+    def __init__(self, task: Path, run: Path, runner, author, cfg: Config, log: Path | None = None, say=print,
+                 learn_from: list[Path] = ()):
         self.run_dir, self.runner, self.author, self.cfg, self.say = run, runner, author, cfg, say
-        self.log = log or run / "effects.jsonl"
+        self.log, self.learn_from = log or run / "effects.jsonl", list(learn_from)
         self.versions: list[dict] = []
         self.fresh = 0
         if not (run / "v0" / "task").exists():
@@ -264,7 +261,7 @@ class Loop:
             if two:
                 v = self.versions[last["parent"]]
             used = [w["edit"] for w in self.versions if w["parent"] == v["i"]] + self._declined(len(self.versions)) * 9
-            log = P.read_log(self.log, self.runner.solver)
+            log = self._read_log()
             own, others = ([r for r in log if (r["run"] == self.run_dir.name) == mine] for mine in (True, False))
             p = {"parent": v["i"], **P.choose(v, self.cfg.aim, others, own, used, last["edit"] if two else None,
                                              self.cfg.hardening)}
@@ -273,6 +270,9 @@ class Loop:
             f.parent.mkdir(parents=True)
             f.write_text(json.dumps(p, indent=1))
         return json.loads(f.read_text())
+
+    def _read_log(self) -> list[dict]:
+        return P.read_log([self.log, *self.learn_from], self.runner.solver, self.author.name)
 
     def _declined(self, i: int) -> list[str]:
         return [d.name.partition("-declined-")[2] for d in sorted(self.run_dir.glob(f"v{i}-declined-*"))]
@@ -297,6 +297,10 @@ class Loop:
                 L.write_evidence(f, v["attempts"], L.pick_failures(v["attempts"], c.label_limit),
                                  2 if kind in P.NEW_BEHAVIOUR else 0)
                 (f / "history.md").write_text(self.table())
+                seen = "" if repair else P.experience([r for r in self._read_log() if r["run"] != self.run_dir.name],
+                                                      P.HARDER[c.hardening] if e.shift < 0 else (kind,), c.lo, c.hi)
+                if seen:
+                    (f / "experience.md").write_text("# What such edits did on other tasks (passes before -> after)\n\n" + seen)
                 tried = sorted(self.run_dir.glob("v*/screened.md"))
                 if tried:
                     (f / "tried.md").write_text("\n\n".join(x.read_text() for x in tried))
@@ -492,7 +496,7 @@ class Loop:
                 after = v if x["chosen"] else x["screen"]
                 if not after["n"]:
                     continue
-                row = {**key, "solver": self.runner.solver, "author": getattr(self.author, "name", "?"),
+                row = {**key, "solver": self.runner.solver, "author": self.author.name,
                        "edit": v["edit"], "size": x["size"], "expected": x["expected"], "need": plan["need"],
                        "gain": plan["gain"], "before": [before["passes"], before["n"]],
                        "after": [after["passes"], after["n"]], "near": [before["near"], after["near"]],
