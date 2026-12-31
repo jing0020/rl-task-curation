@@ -32,7 +32,9 @@ class AuthorFailed(Exception):
 
 class ManualAuthor:
     """Stops the loop at each request, so an agent that is already running can answer it."""
-    name = "manual"
+
+    def __init__(self, name: str = "manual"):
+        self.name = name
 
     def ask(self, folder: Path) -> dict:
         f = folder / "answer.json"
@@ -44,8 +46,8 @@ class ManualAuthor:
 class CommandAuthor:
     """Runs a command in the request folder. `command` is a preset name or a shell command with {prompt}."""
 
-    def __init__(self, command: str, timeout: int = 1800):
-        self.name, self.command, self.timeout = command.split()[0], PRESETS.get(command, command), timeout
+    def __init__(self, command: str, timeout: int = 1800, name: str | None = None):
+        self.name, self.command, self.timeout = name or command.split()[0], PRESETS.get(command, command), timeout
 
     def ask(self, folder: Path) -> dict:
         if not (folder / "answer.json").exists():

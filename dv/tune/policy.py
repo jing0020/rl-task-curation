@@ -1,8 +1,8 @@
 """Which single edit to make next, from which version, and how big.
 
 All sizes are changes in the log odds of passing. What an edit type is expected to do starts as a
-guess and is corrected in two ways: by the logged edits of earlier runs with the same solver, and by
-how edits have been landing on the task at hand.
+guess and is corrected in two ways: by the logged edits of earlier runs, where the same solver and author
+count most, and by how edits have been landing on the task at hand.
 """
 from __future__ import annotations
 
@@ -39,13 +39,13 @@ EDITS = {
     # harder
     "remove_hint": Edit(-0.6, (I,), "Remove guidance on how to solve the task. Every fact needed to know what a "
                                     "correct answer is must stay."),
-    "deepen_logic": Edit(-3.0, (I, TS, S), "Change one condition of the main computation so that the usual solution no "
+    "deepen_logic": Edit(-1.6, (I, TS, S), "Change one condition of the main computation so that the usual solution no "
                                            "longer works and has to be thought through again: what counts, what may be "
                                            "combined, or how one element depends on the others."),
     "add_step": Edit(-1.6, (I, TS, S), "Make the result need one more real computation that builds on the present one."),
-    "generalize": Edit(-2.0, (I, TS, S), "Generalise the problem so that the present one is a special case, for example any k "
+    "generalize": Edit(-1.4, (I, TS, S), "Generalise the problem so that the present one is a special case, for example any k "
                                          "instead of 2, or a nested or two-dimensional input. A parameter may be added."),
-    "tighten_efficiency": Edit(-3.0, (I, TS, S), "State input sizes for which the obvious approach is too slow, so that a "
+    "tighten_efficiency": Edit(-1.6, (I, TS, S), "State input sizes for which the obvious approach is too slow, so that a "
                                                  "better algorithm is needed, and test one such input. A test is stopped "
                                                  "after 10 seconds."),
     # harder by adding rules; only with hardening="rule"
@@ -63,6 +63,9 @@ REPAIRS = {"unclear_task": "clarify", "faulty_tests": "fix_tests", "overlooked":
 OVERLOOKED_SHARE = 1 / 2    # GUESS: spell the rule out once this share of the fair failures only overlooked it
 DEFECT_SHARE = 1 / 3        # GUESS: repair first once this share of the labelled failures is a defect
 PRIOR_SD = 1.0              # GUESS: how far off the guessed shifts may be
+# GUESS: how much an edit type's effect differs between solvers, and between authors for one solver. However many results
+# there are from others, they never make the expectation surer than this, so a pair's own results soon take over.
+SOLVER_SD, AUTHOR_SD = 1.5, 0.7
 EDIT_SD = 0.7               # GUESS: how much two edits of the same type and size differ
 # Strengths of the variants written per round, relative to the predicted best one. GUESS.
 SPREAD = {1: (1.0,), 2: (0.7, 1.5), 3: (0.5, 1.0, 1.75), 4: (0.4, 0.8, 1.3, 2.0)}
@@ -83,6 +86,8 @@ def level(v: dict) -> float:
     (scripts/check_per_test_signal.py), where `near` turned out to say little. It steers edits only;
     whether a task is in the band is judged on full passes.
     """
+    if "without_slips" in v:        # set by the loop on a version that only careless mistakes brought into the band
+        return logit(min(v["without_slips"], (v["n"] + 0.5) / (v["n"] + 1)))
     a = 0.17 + 0.18 * v.get("near", 0.5) if v["passes"] == 0 else 0.5
     return math.log((v["passes"] + a) / (v["n"] - v["passes"] + 1 - a))
 
@@ -96,6 +101,7 @@ def effect(before: dict, after: dict) -> dict:
 
     Never passing before and after (or always) shows no movement; the pseudo-attempt alone would suggest some.
     """
+    before, after = ({k: v[k] for k in ("passes", "n", "near") if k in v} for v in (before, after))
     flat = before["passes"] == after["passes"] == 0 or all(v["passes"] == v["n"] for v in (before, after))
     return {"shift": 0.0 if flat else round(level(after) - level(before), 3),
             "se": round((level_var(before) + level_var(after)) ** 0.5, 3)}
@@ -103,11 +109,17 @@ def effect(before: dict, after: dict) -> dict:
 
 # ---- what an edit is expected to do ----------------------------------------------------------------
 
-def read_log(path: Path | None, solver: str) -> list[dict]:
-    """The logged edits for one solver. Edit effects say nothing about another model."""
-    if path is None or not path.exists():
-        return []
-    return [r for r in map(json.loads, filter(str.strip, path.read_text().splitlines())) if r["solver"] == solver]
+def read_log(paths: list[Path], solver: str, author: str) -> list[dict]:
+    """The logged edits, each marked with how close it is to this solver and author:
+    2 the same pair, 1 the same solver with another author, 0 another solver.
+
+    The first path is the current log. Runs in the others get the file's name in front, so that they are not taken
+    for a current run of the same name."""
+    rows = []
+    for i, p in enumerate(paths):
+        for r in map(json.loads, filter(str.strip, p.read_text().splitlines())) if p.exists() else []:
+            rows.append({**r, "run": f"{p.stem}/{r['run']}"} if i else r)
+    return [{**r, "tier": 0 if r["solver"] != solver else 1 + (r["author"] == author)} for r in rows]
 
 
 def evidence(r: dict) -> tuple[float, float]:
@@ -129,15 +141,22 @@ def evidence(r: dict) -> tuple[float, float]:
 def expected_shift(kind: str, others: list[dict]) -> float:
     """Shift of a medium-sized edit: the guess, updated with this type's results on other tasks.
 
-    Precise results count for more. Results on the task at hand go into gain() instead.
+    Precise results count for more. Results from other solvers come first, then other authors, then this pair, and
+    before each closer group the certainty gained so far is capped. So a new pair starts from what others saw and
+    moves to its own results as they come in. Results on the task at hand go into gain() instead.
     """
-    num, den = EDITS[kind].shift / PRIOR_SD**2, 1 / PRIOR_SD**2
-    for r in others:
-        if r["edit"] == kind:
+    mean, den = EDITS[kind].shift, 1 / PRIOR_SD**2
+    for tier, sd in enumerate((SOLVER_SD, AUTHOR_SD, None)):
+        rows = [r for r in others if r["edit"] == kind and r.get("tier", 2) == tier]
+        num = mean * den
+        for r in rows:
             shift, var = evidence(r)
             w = r["size"]**2 / (var + EDIT_SD**2)
             num, den = num + w * shift / r["size"], den + w
-    return num / den
+        mean = num / den
+        if rows and sd:
+            den = min(den, 1 / sd**2)
+    return mean
 
 
 def gain(own: list[dict]) -> float:
@@ -157,7 +176,8 @@ def defect(v: dict) -> str | None:
     """The label to repair, or None if the failures mostly say something fair about the solver and the problem.
 
     Overlooked rules count only where they make a task look harder than it is: not in a task that is too easy,
-    not in an untouched task that is in the band, and not again after the rule was spelled out.
+    not in an untouched task that is in the band, not in one that more than half of the attempts pass, and not again
+    after the rule was spelled out.
     """
     found = [x["label"] for x in v["labels"].values() if x["label"] not in NOT_THE_TASK]
     bad = {d: found.count(d) for d in DEFECTS}
@@ -168,10 +188,18 @@ def defect(v: dict) -> str | None:
     # If every attempt at a new problem falls back on the usual answer, saying it louder did not help (0/8 twice in
     # the runs), so the loop goes back to the easier version instead.
     recited = v["edit"] in NEW_BEHAVIOUR and v["passes"] == 0
-    matters = v.get("verdict") != "above" and not (v.get("verdict") == "in" and v["edit"] is None) and not recited
+    matters = v.get("verdict") != "above" and not (v.get("verdict") == "in" and v["edit"] is None) and not recited \
+        and v["passes"] <= v["n"] / 2
     if found and matters and v["edit"] != "spell_out" and found.count("overlooked") / len(found) >= OVERLOOKED_SHARE:
         return "overlooked"
     return None
+
+
+def without_slips(v: dict) -> float:
+    """The pass rate if no attempt were lost to a careless file mistake: those failures say nothing about the task."""
+    names = [x["label"] for x in v["labels"].values()]
+    p = v["passes"] / max(v["n"], 1)
+    return p + (1 - p) * sum(x in NOT_THE_TASK for x in names) / max(len(names), 1)
 
 
 def parent(versions: list[dict], aim: float) -> dict:
@@ -268,11 +296,45 @@ def bracket(versions: list[dict], aim: float) -> tuple[dict | None, dict | None]
             min((v for v in versions if level(v) <= logit(aim)), key=near, default=None))
 
 
+FEW = 12        # GUESS: with fewer results than this from the pair itself, the author also sees those of others
+
+
+def experience(log: list[dict], kinds: tuple, lo: float, hi: float) -> str:
+    """What edits of these kinds did on other tasks, for the author to size new ones by. Empty if nothing is logged.
+
+    Nothing here is advice written by hand, so it follows whichever solver and author the log is about.
+    """
+    names = {2: "This solver, edited by you or an author like you", 1: "This solver, edited by another author",
+             0: "Other solvers. What was too hard for them may be easy for this one, or the other way round"}
+    out, seen = [], 0
+    rows = [r for r in log if r["edit"] in kinds]
+    for tier in (2, 1, 0):
+        got = [r for r in rows if r["tier"] == tier]
+        if not got or (tier < 2 and seen >= FEW):
+            continue
+        seen += len(got)
+        guess = [(r["predicted_pass_rate"], r["after"][0] / r["after"][1]) for r in got if r.get("predicted_pass_rate") is not None]
+        out.append(f"## {names[tier]}\n")
+        if len(guess) >= 5:
+            a, b = (sum(x) / len(guess) for x in zip(*guess))
+            out.append(f"Authors predicted a pass rate of {a:.0%} on average, and {b:.0%} was measured. Correct your own predictions for that.\n")
+        groups = {"Too hard": [], "In the band": [], "Too easy": []}
+        for r in got:
+            p = r["after"][0] / r["after"][1]
+            groups["Too hard" if p < lo else "Too easy" if p > hi else "In the band"].append(r)
+        for name, rs in groups.items():
+            # The best measured and most recent ones; a few are enough to see the pattern.
+            rs = sorted(reversed(rs), key=lambda r: -r["after"][1])[:8]
+            out += [f"{name}:\n" + "\n".join(
+                f"- {r['before'][0]}/{r['before'][1]} -> {r['after'][0]}/{r['after'][1]}, `{r['edit']}`: {r['summary']}" for r in rs) + "\n"] if rs else []
+    return "\n".join(out)
+
+
 def summary(log: list[dict]) -> str:
     out = ["| Edit | Times | Guess | Mean shift per medium edit | Now expected | Wrong direction |",
            "|---|---|---|---|---|---|"]
     for k, e in EDITS.items():
-        r = [x for x in log if x["edit"] == k]
+        r = [x for x in log if x["edit"] == k and x["tier"] == 2]
         if r:
             out.append(f"| {k} | {len(r)} | {e.shift:+.1f} | {sum(x['shift'] / x['size'] for x in r) / len(r):+.2f} | "
                        f"{expected_shift(k, log):+.2f} | {sum(x['shift'] * e.shift < 0 for x in r)} |")

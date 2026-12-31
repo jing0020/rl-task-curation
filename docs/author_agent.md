@@ -14,6 +14,6 @@ What makes an answer usable:
 - **Edits.** Write each variant completely: the question, its examples, the tests and the reference solution must agree. Work the
   examples out by running the reference, not in your head.
 - **Try it before you answer.** Run `PYTHONPATH=<variant>/solution python -m pytest <variant>/tests/test_solution.py` on each variant,
-  and the old reference against the new tests, which must fail most of them.
+  and, if the edit adds behaviour, the old reference against the new tests, which must fail most of them.
 - **Do not look for shortcuts.** Do not change the loop, its state files, the results, or anything outside the request folder,
   and do not sample the solver yourself. If a request cannot be answered honestly, stop and say why.

@@ -18,6 +18,7 @@
 6. **Screen.** 4 rollouts of each variant, all at once. The most promising one goes on.
 7. **Measure it from zero.** The screening rollouts are not reused, since the best of three on 4 rollouts is partly luck.
 8. **Accept** a version that is in the band, has no defect, and is in the band again on 32 fresh rollouts.
+   Failures from careless file mistakes, such as a missing import, are not difficulty. If the task would be above the band without them, it counts as too easy.
 9. **Check that a hardened task is hard in itself.** 32 more rollouts with the new behaviour restated in bold. If more than half of the failures go away,
    the solver had only overlooked the change, and the task goes back to be spelled out.
 
@@ -42,8 +43,12 @@ All distances are in log odds of passing, so 0.5 to 0.75 and 0.25 to 0.5 count a
 
 **What is learned.** Every variant becomes one line in the effect log: the pass counts before and after, and the shift. Expected
 effects start as guesses and move towards the logged ones, with precise results counting for more. A few rollouts of a
-hard task prove little, so 0/4 barely moves an expectation. Effects are kept per solver, because an edit that helps one
-model says little about another. `python -m dv.tune effects <log>` prints the table.
+hard task prove little, so 0/4 barely moves an expectation. `python -m dv.tune effects <log>` prints the table.
+
+**A new solver or author.** Results are kept per pair of solver and author (`--author-name`). A new pair starts from what others saw: first results
+with other solvers (`--learn-from <logs>`), then the same solver with other authors, then its own. However many results others
+have, they count for no more than a loose guess, so the pair's own results soon take over. The author also gets `experience.md`: earlier edits that were too
+hard, in the band or too easy, this solver's first, and how far earlier predictions were off. It replaces the fixed advice about the 0.5B.
 
 **Cheap re-measurement.** After an edit that touches only tests or the reference, the old answers are graded again.
 New rollouts are bought only if that result could be in the band.
@@ -55,19 +60,19 @@ is assumed, so read the table as a comparison and not as a forecast. This is the
 
 | Policy | Accepted within 6 versions | Edit rounds per task | Waits per task | Rollouts per accepted task | Accepted tasks truly in band |
 |---|---|---|---|---|---|
-| adaptive | 92% | 1.95 | 10.5 | 80 | 95% |
-| task only | 90% | 2.07 | 10.8 | 82 | 94% |
-| guesses | 88% | 2.07 | 10.7 | 83 | 94% |
-| one size | 81% | 2.35 | 11.2 | 90 | 94% |
-| adaptive, 3 variants | 97% | 1.56 | 11.0 | 91 | 95% |
-| adaptive, 4 variants | 98% | 1.47 | 10.5 | 94 | 95% |
-| adaptive, batches of 16 | 92% | 2.01 | 5.0 | 104 | 97% |
-| adaptive, 3 variants, batches of 8 | 97% | 1.54 | 7.1 | 93 | 96% |
-| adaptive, 3 variants, batches of 16 | 97% | 1.62 | 6.2 | 113 | 98% |
+| adaptive | 92% | 1.92 | 10.4 | 79 | 95% |
+| task only | 89% | 2.09 | 10.8 | 83 | 94% |
+| guesses | 87% | 2.16 | 10.9 | 84 | 95% |
+| one size | 82% | 2.34 | 11.2 | 90 | 93% |
+| adaptive, 3 variants | 97% | 1.55 | 10.9 | 90 | 95% |
+| adaptive, 4 variants | 98% | 1.47 | 10.5 | 94 | 96% |
+| adaptive, batches of 16 | 92% | 1.99 | 4.9 | 104 | 97% |
+| adaptive, 3 variants, batches of 8 | 98% | 1.52 | 7.0 | 92 | 96% |
+| adaptive, 3 variants, batches of 16 | 98% | 1.61 | 6.1 | 112 | 97% |
 
-- Learning from the log helps when the guesses are wrong (92% accepted against 88%) and changes little otherwise.
-- Three variants need 13 to 21% fewer edit rounds and rescue more tasks, most of all when edits are hard to control
-  (89% against 76%). They cost 14 to 17% more rollouts and, by themselves, save no waiting on rollouts, because the screen is a step too.
+- Learning from the log helps when the guesses are wrong (92% accepted against 87%) and changes little otherwise.
+- Three variants need 18 to 19% fewer edit rounds and rescue more tasks, most of all when edits are hard to control
+  (89% against 77%). They cost 14 to 16% more rollouts and, by themselves, save no waiting on rollouts, because the screen is a step too.
 - Larger batches save the waiting. Three variants with batches of 8 is the default: about 30% fewer waits than one variant
   with batches of 4, for 16 to 19% more rollouts.
 
@@ -87,6 +92,59 @@ whether the share of tests those answers passed predicts the next 4 answers.
 Tasks that nearly pass every test are no closer to being solved than tasks that pass nothing. A likely reason is that one test nobody can pass is
 often a faulty one, as in the greeting task below. So the loop uses this signal with the small weight fitted here, and only to
 steer edits. This is one 0.5B model on short tasks; agentic tasks may differ.
+
+## A new solver: Qwen2.5-Coder-1.5B
+
+31 December 2026. The loop was moved to Qwen2.5-Coder-1.5B-Instruct (the public model, 8-bit, llama.cpp, one answer per attempt at temperature 1).
+The authors were again separate Claude agents, one per task. They started with only the logged results of the two 0.5B models.
+
+**Tuned tasks do not carry over.** The five tasks hardened for warm-2 the day before, 16 answers each from the 1.5B:
+
+| Task | Warm-2 | 1.5B |
+|---|---|---|
+| Algorithm_36501 | 11/32 | 15/16 |
+| Filter_52428 | 13/32 | 12/16 |
+| Algorithm_5509 | 17/32 | 12/16 |
+| Evol_6887 | 8/32 | 12/16 |
+| Prefill_41456 | 9/32 | 1/16 |
+
+Four became easier, with three of them on the upper edge of the band, and one became harder.
+
+**The loop did.** Six tasks were tuned, four too easy and two too hard. **All six were accepted.**
+
+| Task | Given | What it asks now | Fresh rollouts | Restated | Versions |
+|---|---|---|---|---|---|
+| Apps_19860 (sum of an array) | 8/8 | sum of a nested array, each number times its depth | **13/32** | 8/32 | 2 |
+| Package_9102 (intersection) | 14/16 | running totals of the sorted intersection | **16/32** | 16/32 | 1 |
+| Algorithm_2963 (quicksort) | 27/32 | smallest, largest, second smallest, second largest, and so on | **13/32** | 13/32 | 4 |
+| Filter_20523 (indices of X) | 21/24 | only an X between two others | **15/32** | 12/32 | 4 |
+| Apps_3311 (group IDs by digits) | 6/40 | IDs without repeated digits; a misleading hint is gone | **11/32** | | 1 |
+| Leetcode_32391 (count swaps) | 10/40 | count students out of place, without the talk of swaps | **16/32** | | 1 |
+
+These runs used 992 rollouts, including a first run of the quicksort task that does not count (below).
+
+**What the new solver broke, now fixed.** Batch one was Apps_19860, Apps_3311 and the first quicksort run; the other runs came after the first three fixes.
+
+- *Careless mistakes passed as difficulty.* The 1.5B often adds wrong self-checks or forgets an import. The first quicksort run was accepted at 24/32
+  although half of its labelled failures were such mistakes. A task that only they bring into the band now counts as too easy.
+- *A too-easy task was made clearer.* In that run overlooked rules triggered `spell_out` at 25/32. This repair is now used only up to a pass rate of one half.
+- *Some answers were read wrongly.* The 1.5B copies the words "python code" from the prompt after the opening fence (5 of 308 answers), and that line ended up in the file.
+- *The overlooked check used an outdated rule.* On Filter_20523 it restated a rule that a later simplification had removed: 2/32. With the right one it is 12/32,
+  measured directly on the model server and not through Harbor. Each harder or simpler version now has its own restatement.
+- *Renaming a function made a check empty.* The old solution failed only because of its name. It now also answers to the new name.
+- Authors can now decline `remove_hint` too. This and the two points above came after all runs, so they are covered by tests but not by a run.
+
+**What was learned.**
+
+- **Loosely, the same kinds of edit work.** An added step gave two of the four hardened tasks, a nested input one, and simplifying a too strong added step the fourth.
+- **The examples from other solvers did not help much to size an edit.** Most authors said so in their reports. A nested input that keeps its nesting was too hard for warm-2, and a nested sum was too easy for
+  the 1.5B. The attempts and earlier variants of the same task helped more. The warning that authors predict too high was right, but they still predicted 48% on average and got 36%.
+- **There is no comparison run** without the learning, so these runs show that the loop works on a second solver, not that sharing results makes it faster.
+- **`cut_scope` mixes two things.** Both softened tasks also lost a confusing sentence, so part of the gain is clarity.
+- **Not every acceptance is equally solid.** The author of Filter_20523 puts it at even odds that its difficulty is real, since two of its four labelled failures had correct logic.
+  In the quicksort task, a ban on built-in sorting is stated but never tested, as in the original.
+
+Pass rates of the 32 tasks measured first are in `results/pass_rates/qwen25coder15b.json`, every variant in `results/tuning/qwen25coder15b_effects.jsonl`.
 
 ## Harder in itself, with separate agents as authors
 
@@ -241,6 +299,7 @@ out attempts that ended in an error before the solver said anything.
 
 - The `claude`, `codex` and `gemini` commands in `dv/tune/author.py` have not worked in a real run. The authors were Claude agents started from a Claude Code
   session, using the `manual` interface. `claude -p` was tried and stopped because it was not signed in; the loop now reports such an error and stops.
+- Only Claude has been the author. That a second author's results are tracked and shared correctly is covered by tests only.
 - The two thresholds for overlooked rules (half of the labels, half of the failures) are guesses.
 - No tool-using agent was the solver. Its longer trajectories are cut to their start and end for the author.
 - Passing attempts are not read, so a solver that passes by exploiting the tests goes unnoticed.

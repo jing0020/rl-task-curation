@@ -11,6 +11,8 @@ from dv.tune.author import BadAnswer, CommandAuthor, ManualAuthor, Waiting
 from dv.tune.loop import Config, Loop, Stuck
 
 QUOTE = "add two numbers"
+ROW = {"run": "x", "solver": "s", "author": "a", "size": 1.0, "expected": -1.0, "gain": 1.0, "before": [8, 8], "after": [4, 8],
+       "near": [0.5, 0.5], "predicted_pass_rate": 0.5, "summary": "did it"}
 
 
 def make_task(d, p, tests="def test_a():\n    pass\n"):
@@ -97,13 +99,15 @@ def test_hard_task_is_made_easier_and_the_effect_is_logged_once(tmp_path):
     lp = loop(tmp_path, FakeAuthor([0.5]))
     r = lp.run()
     assert r["status"] == "accepted" and r["final"] == 1
-    rows = P.read_log(lp.log, "fake")
+    rows = P.read_log([lp.log], "fake", "fake")
     assert [r["measured_by"] for r in rows].count("screen") == 2        # all three variants are logged
     row, = [r for r in rows if r["measured_by"] == "rollouts"]
     assert row["edit"] in ("add_example", "add_hint", "cut_scope") and row["shift"] > 0 and row["before"][0] == 0
     Loop(tmp_path / "task", tmp_path / "run", FakeRunner(), FakeAuthor([]), Config(), say=lambda *_: None)
-    assert len(P.read_log(lp.log, "fake")) == 3
-    assert P.read_log(lp.log, "another model") == []
+    assert len(P.read_log([lp.log], "fake", "fake")) == 3
+    assert {r["tier"] for r in P.read_log([lp.log], "fake", "fake")} == {2}
+    assert {r["tier"] for r in P.read_log([lp.log], "fake", "another author")} == {1}
+    assert {r["tier"] for r in P.read_log([lp.log], "another model", "fake")} == {0}
 
 
 def test_screening_picks_the_variant_in_range_and_measures_it_from_zero(tmp_path):
@@ -248,6 +252,23 @@ def test_a_declined_edit_is_replaced_by_another_kind(tmp_path):
     assert r["status"] == "accepted" and declined and r["versions"][1]["edit"] not in declined
 
 
+def test_a_reminder_that_was_replaced_is_not_used(tmp_path):
+    lp = loop(tmp_path, FakeAuthor([]))
+    row = lambda i, parent, edit, text: {"i": i, "parent": parent, "edit": edit, "reminder": text}
+    lp.versions = [row(0, None, None, None), row(1, 0, "add_step", "group them"), row(2, 1, "cut_scope", "only the first"),
+                   row(3, 2, "spell_out", None)]
+    assert [lp._reminder(i) for i in range(4)] == ["", "group them", "only the first", "only the first"]
+
+
+def test_a_renamed_function_does_not_hide_that_the_old_solution_still_works(tmp_path):
+    (tmp_path / "old.py").write_text("def f(x):\n    return x\n")
+    (tmp_path / "new.py").write_text("def g(x):\n    return x\n")
+    T.alias_renamed(tmp_path / "old.py", tmp_path / "new.py")
+    ns = {}
+    exec((tmp_path / "old.py").read_text(), ns)
+    assert ns["g"](1) == 1
+
+
 def test_the_reminder_goes_after_the_question(tmp_path):
     (tmp_path / "instruction.md").write_text("Question\n\n---\n\nWrite it to x.py\n")
     T.add_reminder(tmp_path, "Mind this.")
@@ -350,6 +371,36 @@ def test_accepted_runs_export_as_datavalue_tasks(tmp_path):
     got = export(tmp_path / "run", r)
     assert (got["question"], got["signatures"], got["parent_id"]) == (src["question"], src["signatures"], "Demo_1_I")
     assert got["edits"] == [r["versions"][1]["edit"]] and got["rounds"] == 1 and got["confirm_n"] == 32
+
+
+def test_own_results_outweigh_those_of_other_solvers():
+    row = lambda k, tier: {**ROW, "edit": "generalize", "after": [k, 32], "before": [31, 32], "size": 1.0,
+                           "expected": -1.4, "gain": 1.0, "tier": tier}
+    guess = P.EDITS["generalize"].shift
+    others = [row(0, 0)] * 40
+    assert P.expected_shift("generalize", others) < guess - 0.5                      # a new pair starts from others' results
+    start, own = P.expected_shift("generalize", others), P.expected_shift("generalize", [row(30, 2)] * 6)
+    mixed = P.expected_shift("generalize", others + [row(30, 2)] * 6)
+    assert start < mixed < own and mixed - start > 3 * (own - mixed)                  # and soon follows its own
+
+
+def test_authors_see_results_of_this_solver_first(tmp_path):
+    row = lambda k, tier: {**ROW, "edit": "add_step", "after": [k, 8], "tier": tier, "summary": f"tier{tier}"}
+    text = P.experience([row(0, 0), row(8, 2), row(4, 2)], ("add_step",), 0.25, 0.75)
+    assert text.index("tier2") < text.index("tier0") and "Too easy" in text and "Too hard" in text
+    assert "tier0" not in P.experience([row(0, 0)] + [row(4, 2)] * P.FEW, ("add_step",), 0.25, 0.75)
+    assert P.experience([row(4, 2)], ("generalize",), 0.25, 0.75) == ""
+
+
+def test_careless_mistakes_do_not_make_a_task_hard(tmp_path):
+    r = loop(tmp_path, FakeAuthor([0.5], "broken_file"), p=0.5, max_versions=2).run()
+    assert r["status"] != "accepted" and r["versions"][0]["verdict"] == "above"
+    assert P.EDITS[r["versions"][1]["edit"]].shift < 0                               # so it is made harder, not easier
+
+
+def test_an_easy_task_is_not_spelled_out():
+    lab = {"a": {"label": "overlooked"}}
+    assert P.defect({**v(25, 32), "labels": lab, "verdict": "undecided"}) is None
 
 
 def test_a_zero_in_four_rollouts_is_weak_evidence():

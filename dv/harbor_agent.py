@@ -23,7 +23,7 @@ from harbor.models.trajectories import Agent, FinalMetrics, Metrics, Step, Traje
 SYSTEM = "You are a helpful programming assistant."
 ASK = ("\nReply with the complete contents of `/app/solution.py` in a single ```python code block. "
        "Your reply is saved to that file.")
-CODE_BLOCK = re.compile(r"```(?:python|py|Python)?[ \t]*\n(.*?)```", re.S)
+CODE_BLOCK = re.compile(r"```[^\n`]*\n(.*?)```", re.S)      # some models write "```python code", as in ASK
 
 
 def messages(instruction: str) -> list[dict]:
@@ -32,7 +32,7 @@ def messages(instruction: str) -> list[dict]:
 
 def extract_code(text: str) -> str:
     """The last fenced block that defines something, else the last block, else the whole text
-    (the rule datavalue's dv/codeenv.py uses)."""
+    (the rule datavalue's dv/codeenv.py uses, but with any words after the opening fence)."""
     blocks = CODE_BLOCK.findall(text)
     if not blocks and "```" in text:               # cut off inside the block
         blocks = [text.split("```", 1)[1].split("\n", 1)[-1]]

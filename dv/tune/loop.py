@@ -65,24 +65,20 @@ The task must become harder to solve, not easier to misread:
 - Change what the main computation has to do. Input checks, special cases for None or empty input, rounding, output
   formats and extra exceptions are refused, because they only test whether the solver notices them.
 - The result must still be one sensible problem, not two glued together.
-- Set the strength by how the solver works. A small solver recites the usual code and rarely bends it. Mildest is a common
-  operation put before, after or inside the present one that can be written as a separate step (sort by another key, treat only
-  the even numbers, keep only some elements first). Two such steps in a row are stronger. A changed condition inside a
-  well-known loop looks small, but a 0.5B solver almost never makes it. So make the mildest version really mild.
-- What landed in the band before: the same task over a list of lists with one overall result, and sorting points by their
-  distance from a given point. Two easy changes at once (only even numbers and descending order) already gave 0 of 8.
+- Set the strength by what this solver can do, not by what looks hard to you. `experience.md`, if present, lists what such edits did on
+  other tasks. Look for what separates the ones that landed in the band from the others. Without it, make the three
+  versions differ widely, because solvers differ in what they find hard.
 - `tried.md`, if present, has every variant tried so far on this task, how often it passed, and one failed answer.
 - `evidence/passed-*.md` shows how the solver solves the present version, if it does.
 """
 
-# For hardening="rule", from the first warm-2 runs. Small solvers recite the usual answer.
+# For hardening="rule".
 STRENGTH_TIPS = """
 How to set the strength of a new rule:
 
 - Where the rule stands matters as much as what it says. Stated up front, repeated where the return value is
   described and shown in an example, it is milder. Stated once at the end, it is stronger.
-- A separate check (an error for bad input, a special case) is milder than a change to the main computation,
-  which a solver that recites the usual answer ignores.
+- `experience.md`, if present, lists what such edits did on other tasks. Size yours by it.
 - Writing the same rule at different places is a good way to get versions of different strength.
 """
 
@@ -120,9 +116,10 @@ When the edit is done, write `answer.json`:
 
 REMINDER = ''', "reminder": "<see below>"'''
 ABOUT_REMINDER = """
-`reminder` restates the new behaviour bluntly in one or two sentences, for example "Important: only subsequences of even
-length count." Do not say how to do it. The loop adds it to a copy of an accepted task and measures again: if most failures
-disappear, the solver had only overlooked the change, and the task is refused.
+`reminder` restates bluntly, in one to three sentences, everything your version asks for that the original task did not, for example
+"Important: only subsequences of even length count." Do not say how to do it.{before}
+The loop adds it to a copy of an accepted task and measures again: if most failures disappear, the solver had only overlooked
+the change, and the task is refused.
 """
 MAY_DECLINE = """
 If this kind of edit does not suit the task, for example because no clearly faster algorithm exists, do not bend it into
@@ -131,9 +128,10 @@ something else. Write `{"cannot": "<why>"}` as the answer, and the loop picks an
 
 
 class Loop:
-    def __init__(self, task: Path, run: Path, runner, author, cfg: Config, log: Path | None = None, say=print):
+    def __init__(self, task: Path, run: Path, runner, author, cfg: Config, log: Path | None = None, say=print,
+                 learn_from: list[Path] = ()):
         self.run_dir, self.runner, self.author, self.cfg, self.say = run, runner, author, cfg, say
-        self.log = log or run / "effects.jsonl"
+        self.log, self.learn_from = log or run / "effects.jsonl", list(learn_from)
         self.versions: list[dict] = []
         self.fresh = 0
         if not (run / "v0" / "task").exists():
@@ -210,23 +208,26 @@ class Loop:
         ok = n >= self.cfg.confirm_n / 2 and self.cfg.lo <= k / n <= self.cfg.hi
         return {"passes": k, "n": n, "ok": ok, "attempts": got}
 
+    def _reminder(self, i: int) -> str:
+        """The latest restatement of what version i asks beyond the original task. Each one covers all earlier edits."""
+        v = self.versions[i]
+        while not v["reminder"] and v["parent"] is not None:
+            v = self.versions[v["parent"]]
+        return (v["reminder"] or "").strip()
+
     def noticing(self, i: int, conf: dict) -> bool:
         """Whether a hardened version is hard only because the solver overlooks what is new.
 
-        Measures a copy in which every added rule is restated in bold. The share of failures that this removes
+        Measures a copy in which what is new is restated in bold. The share of failures that this removes
         is an estimate from two samples, so it can be off by about 0.2 with 32 rollouts each.
         """
-        chain, w = [], self.versions[i]
-        while w["parent"] is not None:
-            if w["edit"] in P.NEW_BEHAVIOUR and w["reminder"]:
-                chain.insert(0, w["reminder"].strip())
-            w = self.versions[w["parent"]]
-        if not chain:
+        text = self._reminder(i)
+        if not text:
             return False
         copy = self.dir(i) / "reminded"
         if not copy.exists():
             T.copy(self.dir(i) / "task", copy)
-            T.add_reminder(copy, " ".join(chain))
+            T.add_reminder(copy, text)
         got = self.runner.rollouts(copy, self.cfg.confirm_n, self.dir(i) / "jobs" / "reminded")
         self.fresh += len(got)
         k, n = self._count(got)
@@ -264,7 +265,7 @@ class Loop:
             if two:
                 v = self.versions[last["parent"]]
             used = [w["edit"] for w in self.versions if w["parent"] == v["i"]] + self._declined(len(self.versions)) * 9
-            log = P.read_log(self.log, self.runner.solver)
+            log = self._read_log()
             own, others = ([r for r in log if (r["run"] == self.run_dir.name) == mine] for mine in (True, False))
             p = {"parent": v["i"], **P.choose(v, self.cfg.aim, others, own, used, last["edit"] if two else None,
                                              self.cfg.hardening)}
@@ -273,6 +274,9 @@ class Loop:
             f.parent.mkdir(parents=True)
             f.write_text(json.dumps(p, indent=1))
         return json.loads(f.read_text())
+
+    def _read_log(self) -> list[dict]:
+        return P.read_log([self.log, *self.learn_from], self.runner.solver, self.author.name)
 
     def _declined(self, i: int) -> list[str]:
         return [d.name.partition("-declined-")[2] for d in sorted(self.run_dir.glob(f"v{i}-declined-*"))]
@@ -289,6 +293,10 @@ class Loop:
         v, c, kind = self.versions[plan["parent"]], self.cfg, plan["edit"]
         src, e, repair = self.dir(v["i"]) / "task", P.EDITS[kind], kind in P.REPAIRS.values()
         vs = P.variants(v, plan, c.variants)
+        # After a simplification, the reminder of an earlier harder edit may no longer be true.
+        old_reminder = self._reminder(v["i"])
+        remind = kind in P.NEW_BEHAVIOUR or (kind == "cut_scope" and bool(old_reminder))
+        may_decline = e.shift < 0 and "between" not in plan
         easy, hard = P.bracket([w for w in self.versions if not P.defect(w)], c.aim)
 
         def prepare(t, problem):
@@ -297,6 +305,10 @@ class Loop:
                 L.write_evidence(f, v["attempts"], L.pick_failures(v["attempts"], c.label_limit),
                                  2 if kind in P.NEW_BEHAVIOUR else 0)
                 (f / "history.md").write_text(self.table())
+                seen = "" if repair else P.experience([r for r in self._read_log() if r["run"] != self.run_dir.name],
+                                                      P.HARDER[c.hardening] if e.shift < 0 else (kind,), c.lo, c.hi)
+                if seen:
+                    (f / "experience.md").write_text("# What such edits did on other tasks (passes before -> after)\n\n" + seen)
                 tried = sorted(self.run_dir.glob("v*/screened.md"))
                 if tried:
                     (f / "tried.md").write_text("\n\n".join(x.read_text() for x in tried))
@@ -323,9 +335,10 @@ class Loop:
                 (f / "REQUEST.md").write_text(EDIT_REQUEST.format(
                     solver=self.runner.solver, k=v["passes"], n=v["n"], p=v["passes"] / max(v["n"], 1), aim=c.aim,
                     folders=", ".join(f"`task-{j + 1}/`" for j in range(len(vs))), more=", ..." if len(vs) > 1 else "",
-                    reminder=REMINDER if kind in P.NEW_BEHAVIOUR else "",
-                    about_reminder=ABOUT_REMINDER + (MAY_DECLINE if "between" not in plan else "")
-                    if kind in P.NEW_BEHAVIOUR else "",
+                    reminder=REMINDER if remind else "",
+                    about_reminder=(ABOUT_REMINDER.format(before=f'\nThe present version has "{old_reminder}" Keep what is still true.'
+                                                          if old_reminder else "") if remind else "")
+                    + (MAY_DECLINE if may_decline else ""),
                     lo=c.lo, hi=c.hi, edit=kind, what=e.what, amount=amount,
                     defect=f"Defect: {self._defect_text(v)}\n" if repair else "",
                     allowed=", ".join(f"`{x}`" for x in e.may_change), bracket=between,
@@ -337,13 +350,13 @@ class Loop:
             return f
 
         def check(answer, folder):
-            if answer.get("cannot") and kind in P.NEW_BEHAVIOUR and "between" not in plan:
+            if answer.get("cannot") and may_decline:
                 raise Declined(str(answer["cannot"]))
             said = answer.get("variants")
             if not isinstance(said, list) or len(said) != len(vs) or \
                     not all(isinstance(x, dict) and str(x.get("summary", "")).strip() for x in said):
                 raise BadAnswer(f"answer.json needs `variants`: a list of {len(vs)}, each with a `summary`")
-            if kind in P.NEW_BEHAVIOUR and not all(str(x.get("reminder", "")).strip() for x in said):
+            if remind and not all(str(x.get("reminder", "")).strip() for x in said):
                 raise BadAnswer("each variant needs a `reminder`")
             with ThreadPoolExecutor(len(vs)) as ex:
                 bad = {j: x for j, x in enumerate(ex.map(lambda j: self._problem(folder, j, src, kind), range(len(vs)))) if x}
@@ -372,7 +385,7 @@ class Loop:
         if not (self.dir(i) / "task").exists():
             T.copy(folder / f"task-{best + 1}", self.dir(i) / "task")
         rows = [{**vs[j], "summary": answer["variants"][j]["summary"], "screen": screens.get(j), "chosen": j == best,
-                 "task": f"{folder.name}/task-{j + 1}", "reminder": answer["variants"][j].get("reminder"),
+                 "task": f"{folder.name}/task-{j + 1}", "reminder": answer["variants"][j].get("reminder") if remind else None,
                  "predicted": answer["variants"][j].get("predicted_pass_rate")} for j in usable]
         return {"variants": rows, **next(r for r in rows if r["chosen"])}
 
@@ -405,6 +418,7 @@ class Loop:
                 T.copy(new, mixed)
                 shutil.rmtree(mixed / "solution")
                 T.copy(old / "solution", mixed / "solution")
+                T.alias_renamed(mixed / "solution/solution.py", new / "solution/solution.py")
                 runs["old reference"] = (mixed, "oracle", 1)
 
             def one(kv):
@@ -461,6 +475,9 @@ class Loop:
                 self._log(v, plan)
             v.update(self.label(i, v["attempts"]))
             self.versions.append(v)
+            if v["verdict"] in ("in", "undecided") and (p := P.without_slips(v)) > self.cfg.hi:
+                v["verdict"], v["without_slips"] = "above", round(p, 3)
+                self.say(f"v{i}: too easy, because without careless file mistakes about {p:.0%} would pass")
             # An undecided version is close to an edge of the band. If it lies inside, fresh rollouts may settle it.
             inside = v["verdict"] == "undecided" and self.cfg.lo <= v["passes"] / v["n"] <= self.cfg.hi
             if (v["verdict"] == "in" or inside) and not P.defect(v):
@@ -492,7 +509,7 @@ class Loop:
                 after = v if x["chosen"] else x["screen"]
                 if not after["n"]:
                     continue
-                row = {**key, "solver": self.runner.solver, "author": getattr(self.author, "name", "?"),
+                row = {**key, "solver": self.runner.solver, "author": self.author.name,
                        "edit": v["edit"], "size": x["size"], "expected": x["expected"], "need": plan["need"],
                        "gain": plan["gain"], "before": [before["passes"], before["n"]],
                        "after": [after["passes"], after["n"]], "near": [before["near"], after["near"]],
@@ -509,6 +526,7 @@ class Loop:
             tried = "" if len(v["variants"]) < 2 else " (screened " + ", ".join(
                 f"{x['screen']['passes']}/{x['screen']['n']}{'*' if x['chosen'] else ''}" for x in v["variants"]) + ")"
             conf = f"; confirm {v['confirm']['passes']}/{v['confirm']['n']}" if "confirm" in v else ""
+            conf += f"; {v['without_slips']:.0%} without careless mistakes" if "without_slips" in v else ""
             conf += f"; restated {v['reminded']['passes']}/{v['reminded']['n']}" if "reminded" in v else ""
             out.append(f"| v{v['i']} | {'' if v['parent'] is None else 'v%d' % v['parent']} | {v['edit'] or 'as given'} | "
                        f"{'' if v['predicted'] is None else v['predicted']} | {v['passes']}/{v['n']}{conf} | "

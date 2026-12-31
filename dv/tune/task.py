@@ -78,3 +78,13 @@ def add_reminder(task: Path, text: str) -> None:
     f = task / "instruction.md"
     question, sep, tail = f.read_text().rpartition("\n\n---\n\n")
     f.write_text(f"{question or tail}\n\n**{text}**\n" + (sep.lstrip("\n") and "\n" + sep.lstrip("\n") + tail if sep else ""))
+
+
+def alias_renamed(old: Path, new: Path) -> None:
+    """If `new` renames the one function of `old`, make `old` answer to the new name too. Otherwise the old solution
+    would fail the new tests only because of its name."""
+    if old.exists() and new.exists():
+        a, b = ([f.name for f in ast.parse(x.read_text()).body if isinstance(f, ast.FunctionDef)] for x in (old, new))
+        gone, added = [x for x in a if x not in b], [x for x in b if x not in a]
+        if len(gone) == len(added) == 1:
+            old.write_text(old.read_text().rstrip() + f"\n\n{added[0]} = {gone[0]}\n")
