@@ -465,6 +465,9 @@ class Loop:
                 self._log(v, plan)
             v.update(self.label(i, v["attempts"]))
             self.versions.append(v)
+            if v["verdict"] in ("in", "undecided") and (p := P.without_slips(v)) > self.cfg.hi:
+                v["verdict"], v["without_slips"] = "above", round(p, 3)
+                self.say(f"v{i}: too easy, because without careless file mistakes about {p:.0%} would pass")
             # An undecided version is close to an edge of the band. If it lies inside, fresh rollouts may settle it.
             inside = v["verdict"] == "undecided" and self.cfg.lo <= v["passes"] / v["n"] <= self.cfg.hi
             if (v["verdict"] == "in" or inside) and not P.defect(v):
@@ -513,6 +516,7 @@ class Loop:
             tried = "" if len(v["variants"]) < 2 else " (screened " + ", ".join(
                 f"{x['screen']['passes']}/{x['screen']['n']}{'*' if x['chosen'] else ''}" for x in v["variants"]) + ")"
             conf = f"; confirm {v['confirm']['passes']}/{v['confirm']['n']}" if "confirm" in v else ""
+            conf += f"; {v['without_slips']:.0%} without careless mistakes" if "without_slips" in v else ""
             conf += f"; restated {v['reminded']['passes']}/{v['reminded']['n']}" if "reminded" in v else ""
             out.append(f"| v{v['i']} | {'' if v['parent'] is None else 'v%d' % v['parent']} | {v['edit'] or 'as given'} | "
                        f"{'' if v['predicted'] is None else v['predicted']} | {v['passes']}/{v['n']}{conf} | "

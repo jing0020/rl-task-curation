@@ -86,6 +86,8 @@ def level(v: dict) -> float:
     (scripts/check_per_test_signal.py), where `near` turned out to say little. It steers edits only;
     whether a task is in the band is judged on full passes.
     """
+    if "without_slips" in v:        # set by the loop on a version that only careless mistakes brought into the band
+        return logit(min(v["without_slips"], (v["n"] + 0.5) / (v["n"] + 1)))
     a = 0.17 + 0.18 * v.get("near", 0.5) if v["passes"] == 0 else 0.5
     return math.log((v["passes"] + a) / (v["n"] - v["passes"] + 1 - a))
 
@@ -99,6 +101,7 @@ def effect(before: dict, after: dict) -> dict:
 
     Never passing before and after (or always) shows no movement; the pseudo-attempt alone would suggest some.
     """
+    before, after = ({k: v[k] for k in ("passes", "n", "near") if k in v} for v in (before, after))
     flat = before["passes"] == after["passes"] == 0 or all(v["passes"] == v["n"] for v in (before, after))
     return {"shift": 0.0 if flat else round(level(after) - level(before), 3),
             "se": round((level_var(before) + level_var(after)) ** 0.5, 3)}
@@ -173,7 +176,8 @@ def defect(v: dict) -> str | None:
     """The label to repair, or None if the failures mostly say something fair about the solver and the problem.
 
     Overlooked rules count only where they make a task look harder than it is: not in a task that is too easy,
-    not in an untouched task that is in the band, and not again after the rule was spelled out.
+    not in an untouched task that is in the band, not in one that more than half of the attempts pass, and not again
+    after the rule was spelled out.
     """
     found = [x["label"] for x in v["labels"].values() if x["label"] not in NOT_THE_TASK]
     bad = {d: found.count(d) for d in DEFECTS}
@@ -184,10 +188,18 @@ def defect(v: dict) -> str | None:
     # If every attempt at a new problem falls back on the usual answer, saying it louder did not help (0/8 twice in
     # the runs), so the loop goes back to the easier version instead.
     recited = v["edit"] in NEW_BEHAVIOUR and v["passes"] == 0
-    matters = v.get("verdict") != "above" and not (v.get("verdict") == "in" and v["edit"] is None) and not recited
+    matters = v.get("verdict") != "above" and not (v.get("verdict") == "in" and v["edit"] is None) and not recited \
+        and v["passes"] <= v["n"] / 2
     if found and matters and v["edit"] != "spell_out" and found.count("overlooked") / len(found) >= OVERLOOKED_SHARE:
         return "overlooked"
     return None
+
+
+def without_slips(v: dict) -> float:
+    """The pass rate if no attempt were lost to a careless file mistake: those failures say nothing about the task."""
+    names = [x["label"] for x in v["labels"].values()]
+    p = v["passes"] / max(v["n"], 1)
+    return p + (1 - p) * sum(x in NOT_THE_TASK for x in names) / max(len(names), 1)
 
 
 def parent(versions: list[dict], aim: float) -> dict:

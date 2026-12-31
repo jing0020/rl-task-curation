@@ -17,3 +17,7 @@ def test_extract_code(text, code):
 def test_messages():
     system, user = messages("Do it.\n")
     assert system["role"] == "system" and user["content"].startswith("Do it.\nReply with")
+
+
+def test_words_after_the_fence_are_not_code():
+    assert extract_code("Here:\n```python code\ndef f():\n    return 1\n```\nDone.") == "def f():\n    return 1\n"

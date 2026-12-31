@@ -375,6 +375,17 @@ def test_authors_see_results_of_this_solver_first(tmp_path):
     assert P.experience([row(4, 2)], ("generalize",), 0.25, 0.75) == ""
 
 
+def test_careless_mistakes_do_not_make_a_task_hard(tmp_path):
+    r = loop(tmp_path, FakeAuthor([0.5], "broken_file"), p=0.5, max_versions=2).run()
+    assert r["status"] != "accepted" and r["versions"][0]["verdict"] == "above"
+    assert P.EDITS[r["versions"][1]["edit"]].shift < 0                               # so it is made harder, not easier
+
+
+def test_an_easy_task_is_not_spelled_out():
+    lab = {"a": {"label": "overlooked"}}
+    assert P.defect({**v(25, 32), "labels": lab, "verdict": "undecided"}) is None
+
+
 def test_a_zero_in_four_rollouts_is_weak_evidence():
     row = {"edit": "add_hint", "size": 1.0, "expected": 1.0, "gain": 1, "before": [4, 32]}
     few, many = ({**row, "after": a} for a in ([0, 4], [0, 32]))
