@@ -1,6 +1,7 @@
 """Harbor task folders: copying versions, listing what an edit changed, basic shape checks."""
 from __future__ import annotations
 
+import ast
 import difflib
 import json
 import shutil
@@ -48,3 +49,32 @@ def sync_expected_tests(task: Path) -> None:
     names, tests = task / "tests/expected_tests.json", task / "tests/test_solution.py"
     if names.exists() and tests.exists():
         names.write_text(json.dumps(test_names(tests.read_text()), indent=1) + "\n")
+
+
+def _cores(src: str) -> list[str]:
+    """Each function's body without docstring and leading checks (an `if` that only raises or returns at once)."""
+    out = []
+    for f in ast.parse(src).body:
+        if isinstance(f, ast.FunctionDef):
+            body = f.body[1:] if ast.get_docstring(f) is not None else list(f.body)
+            while body and isinstance(body[0], ast.If) and not body[0].orelse and len(body[0].body) == 1 \
+                    and isinstance(body[0].body[0], (ast.Raise, ast.Return)):
+                body.pop(0)
+            out.append("".join(ast.dump(x) for x in body))
+    return out
+
+
+def only_checks_added(old: Path, new: Path) -> bool:
+    """True if the new reference solution is the old one behind input checks or special cases."""
+    a, b = (x / "solution/solution.py" for x in (old, new))
+    if not a.exists() or not b.exists():
+        return False
+    a, b = _cores(a.read_text()), _cores(b.read_text())
+    return bool(a) and a == b
+
+
+def add_reminder(task: Path, text: str) -> None:
+    """Put `text` in bold at the end of the question (converted tasks end with a note on where to write the answer)."""
+    f = task / "instruction.md"
+    question, sep, tail = f.read_text().rpartition("\n\n---\n\n")
+    f.write_text(f"{question or tail}\n\n**{text}**\n" + (sep.lstrip("\n") and "\n" + sep.lstrip("\n") + tail if sep else ""))

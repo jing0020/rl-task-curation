@@ -14,7 +14,9 @@ LABELS = {
                     "of it, and the tests reject it.",
     "faulty_tests": "The tests (or the reference solution) are wrong: they contradict the instruction, or demand "
                     "something it never mentions and a careful engineer could not infer.",
-    "real_difficulty": "The instruction and tests are fair, and the attempt is simply wrong.",
+    "overlooked": "The instruction plainly states a rule, and the attempt shows no sign of trying to follow it. The solver "
+                  "did not notice it or ignored it, so the failure does not show that the problem is hard.",
+    "real_difficulty": "The instruction and tests are fair, and the attempt tries to do what is asked and gets it wrong.",
     "broken_file": "The solution file does not load, for a reason that has nothing to do with the problem asked: its own "
                    "example checks fail, an import is missing, or it holds tests instead of the function.",
     "harness": "The attempt was lost to something outside the task, such as a cut-off answer, a missing file or a "
@@ -37,18 +39,19 @@ Labels:
 
 How to decide:
 1. Work out from `instruction.md` alone what a correct answer is. Then compare that with the tests.
-2. If a failing assertion follows from the instruction, the label is `real_difficulty`, even when every
-   attempt fails it.
+2. If a failing assertion follows from the instruction, the label is `real_difficulty` or `overlooked`, even when
+   every attempt fails it. It is `overlooked` only if nothing in the answer deals with the rule that the assertion checks.
+   Following a rule but missing a consequence of it is `real_difficulty`. So is code with a syntax error, unless its logic is right.
 3. A test that every attempt fails in the same way is a reason to look for a defect. It is not proof of one.
 4. An attempt that fails several tests gets the label of the failure that would remain if the others were fixed;
-   use `real_difficulty` if any fair test fails. If the file did not load, no test ran: judge the code in it.
+   use `real_difficulty` or `overlooked` if any fair test fails. If the file did not load, no test ran: judge the code in it.
 
 Write `answer.json`:
 
 ```json
 {{"labels": {{"<attempt>": {{"label": "<one label>", "quote": "<text copied exactly from task/ or evidence/ that shows it>",
                          "why": "<one sentence>"}}}},
- "defect": "<what is wrong with the instruction or tests, or an empty string>"}}
+ "defect": "<what is wrong with the instruction or tests, or which stated rule was overlooked, or an empty string>"}}
 ```
 
 Label every one of: {attempts}
@@ -82,7 +85,7 @@ def _text(m) -> str:
     return m if isinstance(m, str) else "\n".join(p.get("text") or f"[{p.get('type')}]" for p in m or [])
 
 
-def write_evidence(folder: Path, attempts: list[dict], shown: list[dict]) -> None:
+def write_evidence(folder: Path, attempts: list[dict], shown: list[dict], passed: int = 0) -> None:
     ev = folder / "evidence"
     ev.mkdir(parents=True, exist_ok=True)
     valid = [a for a in attempts if a["passed"] is not None]
@@ -92,6 +95,8 @@ def write_evidence(folder: Path, attempts: list[dict], shown: list[dict]) -> Non
                                    f"| Test | Attempts failing it |\n|---|---|\n{rows}\n")
     for a in shown:
         (ev / f"{a['trial']}.md").write_text(render(a))
+    for a in [a for a in valid if a["passed"]][:passed]:
+        (ev / f"passed-{a['trial']}.md").write_text(render(a))
 
 
 def near(attempts: list[dict]) -> float:

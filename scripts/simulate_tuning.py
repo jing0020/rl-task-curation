@@ -56,7 +56,7 @@ def tune(rng, policy, count, batch, world, effects, log):
             used = [w["edit"] for w in versions if w["parent"] == v["i"]]
             if policy == "one size":
                 up = P.level(v) < P.logit(AIM)
-                kind = rng.choice([k for k, e in P.EDITS.items() if k not in P.REPAIRS.values() and (e.shift > 0) == up])
+                kind = rng.choice([k for k, e in P.EDITS.items() if k not in P.REPAIRS.values() and (k in P.HARDER["problem"] if not up else e.shift > 0)])
                 plan = {"edit": kind, "size": 1.0, "expected": P.EDITS[kind].shift, "gain": 1.0}
             else:
                 plan = P.choose(v, AIM, log if policy == "adaptive" else [], own if policy != "guesses" else [], used)

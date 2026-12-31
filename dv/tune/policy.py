@@ -28,6 +28,9 @@ EDITS = {
                                "require. Do not give away how to solve it."),
     "fix_tests": Edit(1.0, (TS, S), "Correct the tests, or the reference solution, so that they agree with "
                                     "instruction.md. Do not change what a correct answer is."),
+    "spell_out": Edit(1.0, (I,), "State the rule named under Defect so that nobody can miss it: early, in a sentence of its "
+                                 "own, as an instruction, and in an example. Change nothing about what is asked and do not "
+                                 "say how to do it."),
     # easier
     "add_example": Edit(0.6, (I,), "Add worked input and output examples that cover the case most attempts get wrong."),
     "add_hint": Edit(1.0, (I,), "Add a hint about the step most attempts get wrong."),
@@ -36,12 +39,28 @@ EDITS = {
     # harder
     "remove_hint": Edit(-0.6, (I,), "Remove guidance on how to solve the task. Every fact needed to know what a "
                                     "correct answer is must stay."),
+    "deepen_logic": Edit(-3.0, (I, TS, S), "Change one condition of the main computation so that the usual solution no "
+                                           "longer works and has to be thought through again: what counts, what may be "
+                                           "combined, or how one element depends on the others."),
+    "add_step": Edit(-1.6, (I, TS, S), "Make the result need one more real computation that builds on the present one."),
+    "generalize": Edit(-2.0, (I, TS, S), "Generalise the problem so that the present one is a special case, for example any k "
+                                         "instead of 2, or a nested or two-dimensional input. A parameter may be added."),
+    "tighten_efficiency": Edit(-3.0, (I, TS, S), "State input sizes for which the obvious approach is too slow, so that a "
+                                                 "better algorithm is needed, and test one such input. A test is stopped "
+                                                 "after 10 seconds."),
+    # harder by adding rules; only with hardening="rule"
     "harder_cases": Edit(-0.9, (I, TS, S), "Extend the task to inputs the easy approach gets wrong. State the new "
                                            "behaviour in the instruction, test it, and update the reference solution."),
     "add_requirement": Edit(-1.4, (I, TS, S), "Add one requirement that interacts with the existing ones. State it "
                                               "in the instruction, test it, and update the reference solution."),
 }
-REPAIRS = {"unclear_task": "clarify", "faulty_tests": "fix_tests"}
+# The ways to make a task harder. "problem" changes what has to be worked out. "rule" adds something to follow, which
+# on small solvers mostly tests whether they notice it (docs/tuning_loop.md).
+HARDER = {"problem": ("remove_hint", "deepen_logic", "add_step", "generalize", "tighten_efficiency"),
+          "rule": ("remove_hint", "harder_cases", "add_requirement")}
+NEW_BEHAVIOUR = {k for ks in HARDER.values() for k in ks} - {"remove_hint"}
+REPAIRS = {"unclear_task": "clarify", "faulty_tests": "fix_tests", "overlooked": "spell_out"}
+OVERLOOKED_SHARE = 1 / 2    # GUESS: spell the rule out once this share of the fair failures only overlooked it
 DEFECT_SHARE = 1 / 3        # GUESS: repair first once this share of the labelled failures is a defect
 PRIOR_SD = 1.0              # GUESS: how far off the guessed shifts may be
 EDIT_SD = 0.7               # GUESS: how much two edits of the same type and size differ
@@ -134,13 +153,25 @@ def gain(own: list[dict]) -> float:
 
 # ---- choosing --------------------------------------------------------------------------------------
 
-def defect(labels: dict) -> str | None:
-    """The label to repair, or None if the failures mostly say something fair about the solver."""
-    found = [x["label"] for x in labels.values() if x["label"] not in NOT_THE_TASK]
+def defect(v: dict) -> str | None:
+    """The label to repair, or None if the failures mostly say something fair about the solver and the problem.
+
+    Overlooked rules count only where they make a task look harder than it is: not in a task that is too easy,
+    not in an untouched task that is in the band, and not again after the rule was spelled out.
+    """
+    found = [x["label"] for x in v["labels"].values() if x["label"] not in NOT_THE_TASK]
     bad = {d: found.count(d) for d in DEFECTS}
-    if not found or sum(bad.values()) / len(found) < DEFECT_SHARE:
-        return None
-    return max(bad, key=bad.get)
+    if found and sum(bad.values()) / len(found) >= DEFECT_SHARE:
+        return max(bad, key=bad.get)
+    if v.get("noticing"):                   # measured by the loop: restating the rules made the failures go away
+        return "overlooked"
+    # If every attempt at a new problem falls back on the usual answer, saying it louder did not help (0/8 twice in
+    # the runs), so the loop goes back to the easier version instead.
+    recited = v["edit"] in NEW_BEHAVIOUR and v["passes"] == 0
+    matters = v.get("verdict") != "above" and not (v.get("verdict") == "in" and v["edit"] is None) and not recited
+    if found and matters and v["edit"] != "spell_out" and found.count("overlooked") / len(found) >= OVERLOOKED_SHARE:
+        return "overlooked"
+    return None
 
 
 def parent(versions: list[dict], aim: float) -> dict:
@@ -150,10 +181,10 @@ def parent(versions: list[dict], aim: float) -> dict:
     Versions from before a repair are never edited again, because they still have the defect.
     """
     last = versions[-1]
-    if defect(last["labels"]):
+    if defect(last):
         return last
-    since = max((v["i"] for v in versions if v["edit"] in REPAIRS.values()), default=0)
-    sound = [v for v in versions if v["i"] >= since and not defect(v["labels"])]
+    since = max((v["i"] for v in versions if v["edit"] in ("clarify", "fix_tests")), default=0)
+    sound = [v for v in versions if v["i"] >= since and not defect(v)]
     return min(reversed(sound), key=lambda v: abs(level(v) - logit(aim)))
 
 
@@ -174,22 +205,25 @@ def straddle(last: dict, lo: float, hi: float) -> tuple[dict, dict] | None:
     return last["variants"][min(easy, key=rate.get)], last["variants"][max(hard, key=rate.get)]
 
 
-def choose(v: dict, aim: float, others: list[dict], own: list[dict], used: list[str], keep: str | None = None) -> dict:
+def choose(v: dict, aim: float, others: list[dict], own: list[dict], used: list[str], keep: str | None = None,
+           harden: str = "problem") -> dict:
     """The next edit of version `v`. `used` lists edit types already tried from it; `keep` fixes the type.
+    `harden` says which kinds of harder edit are allowed.
 
     need      change in log odds that would reach the target
     size      1 is a medium edit; from 0.5 to 2
     expected  the change this edit should bring, before the task's gain
     """
     need, g = logit(aim) - level(v) or 1e-9, gain(own)
-    broken = defect(v["labels"])
+    broken = defect(v)
     if broken:
         kind = REPAIRS[broken]
         return {"edit": kind, "size": 1.0, "need": round(need, 2), "expected": round(expected_shift(kind, others), 2),
                 "gain": round(g, 2)}
     # A "harder" type is never used to make a task easier, and types that the log shows to do nothing
     # or the opposite are dropped while another type is left.
-    kinds = [k for k in EDITS if k not in REPAIRS.values() and EDITS[k].shift * need > 0]
+    kinds = [k for k in EDITS if k not in REPAIRS.values() and EDITS[k].shift * need > 0
+             and (EDITS[k].shift > 0 or k in HARDER[harden])]
     sign = 1 if need > 0 else -1
     shifts = {k: expected_shift(k, others) for k in kinds}
     fits = {k: s for k, s in shifts.items() if s * sign > 0.1} or {k: EDITS[k].shift for k in kinds}

@@ -79,7 +79,7 @@ class FakeAuthor:
             if "`tests/`" in text:
                 t = task / "tests/test_solution.py"
                 t.write_text(t.read_text() + "# new test\n")
-        return {"variants": [{"summary": "changed it", "predicted_pass_rate": 0.5} for _ in tasks]}
+        return {"variants": [{"summary": "changed it", "predicted_pass_rate": 0.5, "reminder": "R"} for _ in tasks]}
 
 
 def loop(tmp_path, author, p=0.0, runner=None, **cfg):
@@ -150,6 +150,7 @@ def test_a_round_that_straddles_the_band_is_repeated_between_its_variants(tmp_pa
     plans = [json.loads((run.dir(i) / "plan.json").read_text()) for i in (1, 2)]
     assert plans[1]["parent"] == 0 and plans[1]["edit"] == plans[0]["edit"]
     assert "-p=1.0\n+p=0.0" in (run.dir(2) / "ask-edit-0/bracket.md").read_text()
+    assert (run.dir(2) / "ask-edit-0/tried.md").read_text().count("of 4 attempts passed") == 3
 
 
 def test_defects_are_repaired_before_difficulty_is_tuned(tmp_path):
@@ -191,6 +192,71 @@ def test_harder_edit_must_make_the_old_reference_fail(tmp_path):
         {"parent": 0, "edit": "add_requirement", "size": 1, "need": -2, "expected": -1.4, "gain": 1}))
     with pytest.raises(Stuck, match="old reference solution still passes"):
         lp.run()
+
+
+def test_problem_edits_may_not_only_add_input_checks(tmp_path):
+    for name, body in {"old": "    return sorted(x)[0]\n",
+                       "guard": "    if not x:\n        raise ValueError\n    return sorted(x)[0]\n",
+                       "real": "    if not x:\n        raise ValueError\n    return sorted(x)[1]\n"}.items():
+        (tmp_path / name / "solution").mkdir(parents=True)
+        (tmp_path / name / "solution/solution.py").write_text("def f(x):\n" + body)
+    assert T.only_checks_added(tmp_path / "old", tmp_path / "guard")
+    assert not T.only_checks_added(tmp_path / "old", tmp_path / "real")
+
+
+def test_harder_edits_follow_the_hardening_setting():
+    easy = v(16, 16)
+    assert P.choose(easy, 0.5, [], [], [])["edit"] not in P.HARDER["rule"][1:]
+    assert P.choose(easy, 0.5, [], [], ["remove_hint"], harden="rule")["edit"] in P.HARDER["rule"]
+
+
+def test_overlooked_rules_are_spelled_out_once():
+    lab = {"a": {"label": "overlooked"}, "b": {"label": "real_difficulty"}}
+    assert P.defect({**v(1, 16), "labels": lab, "verdict": "below"}) == "overlooked"
+    assert P.defect({**v(1, 16), "labels": lab, "verdict": "above"}) is None
+    assert P.defect({**v(1, 16), "labels": lab, "verdict": "below", "edit": "spell_out"}) is None
+    assert P.defect({**v(0, 16), "labels": lab, "verdict": "below", "edit": "deepen_logic"}) is None    # recited
+
+
+def test_a_hard_looking_task_that_a_reminder_solves_is_not_accepted(tmp_path):
+    class Overlooks(FakeRunner):
+        def rollouts(self, task, n, job):
+            if "**R**" in (task / "instruction.md").read_text():
+                return [self._attempt(True) for _ in range(n)]
+            return super().rollouts(task, n, job)
+    a = FakeAuthor([0.5, 0.51])
+    lp = loop(tmp_path, a, p=1.0, runner=Overlooks(), max_versions=3)
+    (lp.dir(1)).mkdir(parents=True)
+    (lp.dir(1) / "plan.json").write_text(json.dumps(
+        {"parent": 0, "edit": "deepen_logic", "size": 1, "need": -2, "expected": -1.4, "gain": 1}))
+    r = lp.run()
+    assert r["status"] != "accepted"
+    assert r["versions"][1]["reminded"]["failures_gone"] == 1 and r["versions"][2]["edit"] == "spell_out"
+    assert "solvers overlook" in "".join(a.requests)
+
+
+def test_a_declined_edit_is_replaced_by_another_kind(tmp_path):
+    class Picky(FakeAuthor):
+        def ask(self, folder):
+            if not self.requests:
+                self.requests.append("")
+                return {"cannot": "no faster way"}
+            return super().ask(folder)
+    lp = loop(tmp_path, Picky([0.5]), p=1.0)
+    r = lp.run()
+    declined = lp._declined(1)
+    assert r["status"] == "accepted" and declined and r["versions"][1]["edit"] not in declined
+
+
+def test_the_reminder_goes_after_the_question(tmp_path):
+    (tmp_path / "instruction.md").write_text("Question\n\n---\n\nWrite it to x.py\n")
+    T.add_reminder(tmp_path, "Mind this.")
+    assert (tmp_path / "instruction.md").read_text() == "Question\n\n**Mind this.**\n\n---\n\nWrite it to x.py\n"
+
+
+def test_an_author_command_that_fails_stops_the_run(tmp_path):
+    with pytest.raises(Stuck, match="not signed in"):
+        loop(tmp_path, CommandAuthor("echo not signed in; exit 1")).run()
 
 
 def test_infrastructure_failures_stop_the_loop_and_never_count(tmp_path):

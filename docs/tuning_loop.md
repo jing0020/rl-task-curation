@@ -8,7 +8,7 @@
 1. **Measure.** Roll the solver out in batches of 8 until the rule in `dv/budget.py` says below, in or above the band.
    Trials that broke for infrastructure reasons do not count.
 2. **Label.** The author reads up to 8 failed attempts, picked to cover different sets of failing tests. It labels
-   each `unclear_task`, `faulty_tests`, `real_difficulty`, `broken_file` or `harness`, with a quote. The loop refuses an answer
+   each `unclear_task`, `faulty_tests`, `overlooked`, `real_difficulty`, `broken_file` or `harness`, with a quote. The loop refuses an answer
    whose quote is not in the task or the attempt.
 3. **Choose the edit** (`dv/tune/policy.py`). If at least a third of the labels are defects, repair the task,
    whatever its pass rate. Otherwise tune its difficulty.
@@ -18,12 +18,14 @@
 6. **Screen.** 4 rollouts of each variant, all at once. The most promising one goes on.
 7. **Measure it from zero.** The screening rollouts are not reused, since the best of three on 4 rollouts is partly luck.
 8. **Accept** a version that is in the band, has no defect, and is in the band again on 32 fresh rollouts.
+9. **Check that a hardened task is hard in itself.** 32 more rollouts with the new behaviour restated in bold. If more than half of the failures go away,
+   the solver had only overlooked the change, and the task goes back to be spelled out.
 
 | Softer | Harder | Repair |
 |---|---|---|
-| `add_example`, `add_hint`, `cut_scope` | `remove_hint`, `harder_cases`, `add_requirement` | `clarify`, `fix_tests` |
+| `add_example`, `add_hint`, `cut_scope` | `deepen_logic`, `add_step`, `generalize`, `tighten_efficiency`, `remove_hint` | `clarify`, `fix_tests`, `spell_out` |
 
-Being vague, or testing something the instruction does not say, is not allowed as a way to make a task harder.
+With `--hardening rule` the harder edits are `harder_cases`, `add_requirement` and `remove_hint`. Being vague, or testing something the instruction does not say, is not allowed as a way to make a task harder.
 
 ## When an edit does not do what was expected
 
@@ -53,19 +55,19 @@ is assumed, so read the table as a comparison and not as a forecast. This is the
 
 | Policy | Accepted within 6 versions | Edit rounds per task | Waits per task | Rollouts per accepted task | Accepted tasks truly in band |
 |---|---|---|---|---|---|
-| adaptive | 92% | 1.98 | 10.5 | 80 | 95% |
-| task only | 87% | 2.13 | 10.8 | 84 | 95% |
-| guesses | 86% | 2.14 | 10.8 | 85 | 94% |
-| one size | 79% | 2.39 | 11.3 | 92 | 93% |
-| adaptive, 3 variants | 97% | 1.52 | 10.7 | 89 | 95% |
-| adaptive, 4 variants | 97% | 1.49 | 10.6 | 95 | 95% |
-| adaptive, batches of 16 | 91% | 2.03 | 5.0 | 105 | 97% |
-| adaptive, 3 variants, batches of 8 | 97% | 1.55 | 7.1 | 93 | 95% |
-| adaptive, 3 variants, batches of 16 | 97% | 1.65 | 6.2 | 113 | 97% |
+| adaptive | 92% | 1.95 | 10.5 | 80 | 95% |
+| task only | 90% | 2.07 | 10.8 | 82 | 94% |
+| guesses | 88% | 2.07 | 10.7 | 83 | 94% |
+| one size | 81% | 2.35 | 11.2 | 90 | 94% |
+| adaptive, 3 variants | 97% | 1.56 | 11.0 | 91 | 95% |
+| adaptive, 4 variants | 98% | 1.47 | 10.5 | 94 | 95% |
+| adaptive, batches of 16 | 92% | 2.01 | 5.0 | 104 | 97% |
+| adaptive, 3 variants, batches of 8 | 97% | 1.54 | 7.1 | 93 | 96% |
+| adaptive, 3 variants, batches of 16 | 97% | 1.62 | 6.2 | 113 | 98% |
 
-- Learning from the log helps when the guesses are wrong (92% accepted against 86%) and changes little otherwise.
-- Three variants need 15 to 23% fewer edit rounds and rescue more tasks, most of all when edits are hard to control
-  (89% against 77%). They cost 11 to 16% more rollouts and, by themselves, save no waiting on rollouts, because the screen is a step too.
+- Learning from the log helps when the guesses are wrong (92% accepted against 88%) and changes little otherwise.
+- Three variants need 13 to 21% fewer edit rounds and rescue more tasks, most of all when edits are hard to control
+  (89% against 76%). They cost 14 to 17% more rollouts and, by themselves, save no waiting on rollouts, because the screen is a step too.
 - Larger batches save the waiting. Three variants with batches of 8 is the default: about 30% fewer waits than one variant
   with batches of 4, for 16 to 19% more rollouts.
 
@@ -85,6 +87,69 @@ whether the share of tests those answers passed predicts the next 4 answers.
 Tasks that nearly pass every test are no closer to being solved than tasks that pass nothing. A likely reason is that one test nobody can pass is
 often a faulty one, as in the greeting task below. So the loop uses this signal with the small weight fitted here, and only to
 steer edits. This is one 0.5B model on short tasks; agentic tasks may differ.
+
+## Harder in itself, with separate agents as authors
+
+30 December 2026. The runs on the warmed-up 0.5B described below made tasks harder mostly by adding a rule that the solver overlooked. This part first
+checks how much of that difficulty was real, then changes how the loop hardens, then lets separate coding agents write every edit.
+
+**How much was only overlooked.** Each of the six hardened tasks was measured again with its added rule restated in bold at the end
+of the question (32 answers each, asked for directly instead of through Harbor and graded with the same tests).
+
+| Task | As accepted | Rule restated | Failures that went away |
+|---|---|---|---|
+| Filter_52428: `TypeError` for a non-integer | 10/32 | 28/32 | 82% |
+| Algorithm_36501: `TypeError` for a non-list | 19/32 | 27/32 | 62% |
+| Taco_51122: 0 for an empty string | 16/32 | 23/32 | 44% |
+| Filter_1291: `ValueError` for a negative age | 8/32 | 16/32 | 33% |
+| Prefill_41456: change the list in place | 12/32 | 17/32 | 25% |
+| Algorithm_5509: ignore digits | 13/32 | 11/32 | 0% |
+
+The four tasks with an input check lost the most failures, the two that change the computation the fewest. With 32 answers on each side a
+share can be off by about 0.2, so only the first two are clear.
+
+**What changed in the loop.**
+
+- Harder edits now change what has to be worked out: `deepen_logic`, `add_step`, `generalize`, `tighten_efficiency`.
+  The old ones are still there as `--hardening rule`.
+- The loop refuses such an edit if the new reference is the old one behind an input check, or if the old reference still passes more than half of
+  the tests. The efficiency edit is exempt from both, since correct slow code is its starting point.
+- Failures can be labelled `overlooked`. If most are, the next edit is `spell_out`, which makes the rule impossible to miss.
+- Every hardened task is measured once more with its new behaviour restated before it is accepted. If that removes more than half of the failures, it
+  is sent to `spell_out` instead.
+- The author may decline an edit type that does not suit the task, and sees one failed answer of every variant tried before.
+- An undecided version whose rate lies inside the band now gets its 32 fresh rollouts instead of another edit.
+
+**Results.** The seven tasks are all those that were too easy for warm-2 in the first runs. One Claude agent per task ran the loop, labelled the failures and wrote
+the edits from `docs/author_agent.md` and the request files alone. The agents did not see the earlier runs. **Five of seven were accepted, with 956 rollouts in all.**
+
+| Task | The new problem | Fresh rollouts | Restated | Versions |
+|---|---|---|---|---|
+| Filter_52428 (bubble sort) | sort points by Manhattan distance from a given point | **13/32** | 10/32 | 4 |
+| Algorithm_36501 (unique elements) | elements that occur an odd number of times over a list of rows | **11/32** | 14/32 | 3 |
+| Algorithm_5509 (palindrome) | count the palindromes in a list | **17/32** | 22/32 | 1 |
+| Prefill_41456 (delete a value) | running totals of what remains | **9/32** | 8/32 | 2 |
+| Evol_6887 (warmer days) | warmer days summed over several weeks | **8/32**, on the band's edge | 13/32 | 2 |
+| Taco_51122 (palindromic subsequence) | three changes of the problem: 0/8; the same task retold: 16/24 | 26/32, not accepted | | 5 |
+| Filter_52716 (Fahrenheit) | between any two scales: 2/16; nested lists: 1/16 | not reached | | 5 |
+
+Restating the change removed at most a third of the failures, against up to 82% before. In most labelled failures the solver tries the new problem and gets it wrong,
+for example by counting per row instead of over all rows.
+
+**What was learned.**
+
+- **The solver recites, and a changed condition does not stop it.** Of 18 `deepen_logic` variants, 13 were never solved and 4 always. "At least 2 more than the
+  value before" scored 0/16 in a separate probe, also with a neutral function name. Spelling the change out did not help either: 0/8 twice.
+- **Wrapping the problem works better.** `generalize` and `add_step` gave all five accepted tasks: a list of the old inputs with one overall result, a second
+  computation on the first, a compound sort key.
+- **The difficulty is real but basic.** It is bookkeeping in nested loops that a 0.5B model gets wrong and a stronger model would find trivial. The weakest
+  case is counting palindromes, where the author of the edit blames slips in the old part of the task more than the new step.
+- **Stricter efficiency did not work here.** The one round scored 0/8, 0/4 and 0/4, and another author declined it because the code was already as fast as it gets.
+- **Authors stay too optimistic.** They predicted 0.45 to 0.88 for the hardened versions that were accepted; those passed 0.25 to 0.53 of fresh rollouts.
+- **Two accepted tasks are close to the lower edge** (8/32 and 9/32).
+
+The guidance was improved twice while this ran, after the first task (palindromic subsequence) and after the next three. So the runs are not seven equal trials, and the last
+three authors were told what had worked before. Every variant's result is in `results/tuning/warm2_problem_effects.jsonl`.
 
 ## Runs on the warmed-up 0.5B
 
@@ -174,13 +239,14 @@ out attempts that ended in an error before the solver said anything.
 
 ## Not done yet
 
-- Only the `manual` author was used in real runs (Claude, answering the request files). The `claude`, `codex` and `gemini`
-  commands in `dv/tune/author.py` were not run.
+- The `claude`, `codex` and `gemini` commands in `dv/tune/author.py` have not worked in a real run. The authors were Claude agents started from a Claude Code
+  session, using the `manual` interface. `claude -p` was tried and stopped because it was not signed in; the loop now reports such an error and stops.
+- The two thresholds for overlooked rules (half of the labels, half of the failures) are guesses.
 - No tool-using agent was the solver. Its longer trajectories are cut to their start and end for the author.
 - Passing attempts are not read, so a solver that passes by exploiting the tests goes unnoticed.
 - All variants of a round use one edit type. Mixing types is untested.
 - The band and the effect of edits hold for the solver that was measured. Another solver needs its own run.
 - The solver agent of the runs on the original 0.5B was a throwaway version of `dv/harbor_agent.py`; the warm-2 runs used that file.
-- The simulation above does not include the step that aims between two variants of one round.
+- The simulation above does not include overlooked rules or the step that aims between two variants of one round.
 - Whether edited tasks train a model as well as natural ones is a separate experiment.
 - Numbers marked `GUESS` in the code are untested.
